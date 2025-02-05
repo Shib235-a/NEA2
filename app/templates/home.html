@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <title>Premier League Simulator</title>
+    <script>
+        function startGame(saveId) {
+        window.location.href = `/game/${saveId}`;
+        }
+
+        async function loadSaves() {
+            let response = await fetch("api/routers/saves/get_saves",{method: "GET"});
+            let saves = await response.json();
+            let savesContainer = document.getElementById("saves");
+            let teamResponse = await fetch("api/routers/teams/get_teams", { method: "GET" });
+            let teams = await teamResponse.json();
+            
+            // Map the Team ID to Team Name
+            let teamMap = new Map();
+            teams.forEach(team => {
+                teamMap.set(team.id, team.name);  // Map Team ID to Team Name
+            });
+            console.log(teamMap);
+
+            if (saves.length === 0) {
+                savesContainer.innerHTML = "<p>No saves found. Create a new save below.</p>";
+            } else {
+                savesContainer.innerHTML = "<h3>Previous Saves</h3>";
+                saves.forEach(save => {
+                    let btn = document.createElement("button");
+                    let teamName = teamMap.get(save.Team) || "Unknown";
+                    btn.innerText = `Load Save ${save.id}  (Team: ${teamName})`;
+                    btn.onclick = () => startGame(save.id);
+                    savesContainer.appendChild(btn);
+                    savesContainer.appendChild(document.createElement("br"));
+
+                });
+            }
+        }
+
+        async function loadTeams() {
+            let response = await fetch("api/routers/teams/get_teams",{method: "GET"});
+            let teams = await response.json();
+            let teamSelect = document.getElementById("teamSelect");
+
+            teamSelect.innerHTML = '<option value="">Select a team</option>'; // Reset dropdown
+            teams.forEach(team => {
+                let option = document.createElement("option");
+                option.value = team.id;
+                option.innerText = team.name;
+                teamSelect.appendChild(option);
+            });
+        }
+
+        async function createSave() {
+            let teamId = document.getElementById("teamSelect").value;
+            if (!teamId) {
+                alert("Please select a team!");
+                return;
+            }
+
+            let now = new Date().toISOString(); // Generate current timestamp
+
+            let response = await fetch("/api/routers/saves", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                     
+                    Created: now,         
+                    Updated: now,  
+                    Team: parseInt(teamId),          
+                })
+            });
+
+
+            if (!response.ok) {
+                alert("Error creating save.");
+                return;
+            }
+
+            
+            let save;
+            try {
+                save = await response.json();
+            } catch (e) {
+                alert("Error parsing response.");
+                return;
+            }
+            console.log(save);
+            if (save&&save.id) {
+                startGame(save.id);
+            } else {
+                alert("Error: Save ID not received.");
+            }
+        }
+
+        window.onload = () => {
+            loadSaves();a
+            loadTeams();
+        };
+    </script>
+</head>
+<body>
+    <h1>Premier League Simulator</h1>
+    
+    <div id="saves"></div>
+    
+    <h3>Create New Save</h3>
+    <select id="teamSelect"></select>
+    <button onclick="createSave()">Create Save</button>
+</body>
+</html>

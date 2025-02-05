@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <button id="return-btn">Return</button>
+    <title>Manage Team</title>
+    <style>
+        /* Flexbox container */
+        .container {
+            display: flex;
+            justify-content: space-between; /* Space between players and Starting XI */
+            align-items: flex-start;
+            gap: 20px; /* Space between sections */
+        }
+
+        .players-section, .starting-xi-section {
+            width: 45%; /* Adjust width */
+        }
+
+        /* Optional: Style lists */
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 5px 0;
+        }
+
+        /* Optional: Add a border to Starting XI */
+        .starting-xi-section {
+            border-left: 2px solid #ccc;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Manage Team</h1>
+    <p>Here you can manage your team.</p>
+
+    <div class="container">
+        <!-- Left Side: Players -->
+        <div class="players-section">
+            <h2>Players</h2>
+            <ul id="players">
+                {% for player in players %}
+                    <li>{{ player.name }} - {{ player.position }}</li>
+                {% endfor %}
+            </ul>
+            <h2>Available Players</h2>
+            <ul id="availablePlayers">
+                {% for player in players %}
+                    {% if player.id not in Starting_XI["GK"] and player.id not in Starting_XI["DEF"] and player.id not in Starting_XI["MID"] and player.id not in Starting_XI["ATT"] %}
+                        <li>
+                            {{ player.name }} - {{ player.position }}
+                            <button id = "addtoXI-btn" onclick="addToXI('{{ player.id }}')">Add to XI</button>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+    </ul>
+        </div>
+
+        <!-- Right Side: Starting XI -->
+        <div class="starting-xi-section">
+            <h2>Starting XI (Limit: 11 players)</h2>
+            <ul id="startingXI">
+            {% for pos_group, startingplayers in Starting_XI.items() %}
+                <h3>{{ pos_group }}</h3>
+                {% for player_id in startingplayers %}
+                    {% for player in players %}
+                        {% if player.id == player_id %}
+                            <li id="player-{{ player_id }}">
+                                <span id="player-name-{{ player_id }}">{{ player.name }}</span>
+                                <button onclick="removeFromXI('{{ player_id }}')">Remove</button>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            {% endfor %}
+    </ul>
+
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', path='/js/manageteam.js') }}"></script>
+
+</body>
+</html>
