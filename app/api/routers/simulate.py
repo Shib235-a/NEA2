@@ -23,3 +23,8 @@ templates = Jinja2Templates(directory="app/templates")
 @router.get("/simulate/{save_id}")
 async def simulate_page(save_id: int,request: Request,db: db_dependency):
     return templates.TemplateResponse("simulate.html", {"request":request,"save_id": save_id})
+
+@rotuer.post("/simulate/startsimulation")
+async def startsimulation(save_id:int,request:Request,db:db_dependency):
+    save = db.Query(Saves).filter(Saves.id == save_id).first()
+    return update_saves(db,save_id,save)

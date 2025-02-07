@@ -31,3 +31,9 @@ def delete_save(db: Session, save_id: int):
 
 def get_saves(db: Session):
     return db.query(Saves).all()
+
+
+def update_saves(db: Session, save_id: int, save: Saves):
+    db.Query(Saves).filter(Saves.id == save_id).update(save.dict())
+    db.commit()
+    return "Save updated successfully"

@@ -14,7 +14,6 @@
             let savesContainer = document.getElementById("saves");
             let teamResponse = await fetch("api/routers/teams/get_teams", { method: "GET" });
             let teams = await teamResponse.json();
-            
             // Map the Team ID to Team Name
             let teamMap = new Map();
             teams.forEach(team => {
@@ -42,13 +41,17 @@
             let response = await fetch("api/routers/teams/get_teams",{method: "GET"});
             let teams = await response.json();
             let teamSelect = document.getElementById("teamSelect");
-
+            let count = 0;
             teamSelect.innerHTML = '<option value="">Select a team</option>'; // Reset dropdown
             teams.forEach(team => {
-                let option = document.createElement("option");
+                if (count < 20){
+                    let option = document.createElement("option");
                 option.value = team.id;
                 option.innerText = team.name;
                 teamSelect.appendChild(option);
+                count++;
+                }
+                
             });
         }
 
@@ -67,7 +70,7 @@
                 body: JSON.stringify({
                      
                     Created: now,         
-                    Updated: now,  
+                    Updated: '17-08-2025',  
                     Team: parseInt(teamId),          
                 })
             });
@@ -95,7 +98,7 @@
         }
 
         window.onload = () => {
-            loadSaves();a
+            loadSaves();
             loadTeams();
         };
     </script>
