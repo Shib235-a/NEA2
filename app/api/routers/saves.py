@@ -42,3 +42,7 @@ def get_save_route(save_id: int, db: db_dependency):
 @router.delete('/{save_id}', status_code=status.HTTP_200_OK)
 def delete_save_route(save_id: int, db: db_dependency):
     return delete_save(db, save_id)
+
+@router.put('/{save_id}', status_code=status.HTTP_200_OK)
+def update_save_route(save_id: int, save: SavesBase, db: db_dependency):
+    return update_date(db, save_id, save)

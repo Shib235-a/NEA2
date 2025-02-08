@@ -31,10 +31,16 @@ def create_match_route(match: MatchesBase,db: db_dependency):
     
 @router.get('/{match_id}', status_code=status.HTTP_200_OK,response_model=MatchesBase)
 def get_match_route(match_id: int, db: db_dependency):
-    match = get_matches(db, match_id)
+    match = get_match(db, match_id)
     if not match:
         raise HTTPException(status_code=404, detail="Match not found")
     return match
+
+@router.get('/get_matches/{team_id}', status_code=status.HTTP_200_OK)
+def get_matches_route(team_id:int, db:db_dependency):
+    home_matches = db.query(Matches).filter(Matches.HomeTeam == team_id).all()
+    away_matches = db.query(Matches).filter(Matches.AwayTeam == team_id).all()
+    return {"home_matches":home_matches,"away_matches":away_matches}
 
 @router.delete('/{match_id}', status_code=status.HTTP_200_OK)
 def delete_match_route(match_id: int, db: db_dependency):
