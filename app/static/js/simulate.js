@@ -33,7 +33,8 @@ document.addEventListener('DOMContentLoaded',  function() {
     }
 
     async function get_next_match(matches,date){
-        return;
+        let matches = await get_matches();
+        
     }
 
     console.log('Extracted saveid:', saveid);
