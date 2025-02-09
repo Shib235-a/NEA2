@@ -1,8 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
-    <h1>
-        This is where you simulate
-    </h1>
-    <button id = "simulate-btn">Simulate</button>
-    <script src="{{ url_for('static', path='/js/simulate.js') }}"></script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Match Simulator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ Football Match Simulator</h1>
+        
+        <div id="simulation-box">
+            <p id="status-display">Click "Start Simulation" to begin.</p>
+        </div>
+
+        <button id="simulate-btn">Start Simulation</button>
+        <button id="return-btn">Return to Game</button>
+    </div>
+
+    <script src="/static/js/simulate.js"></script>
+</body>
 </html>
+
+
+
+
+

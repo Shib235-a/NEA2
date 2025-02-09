@@ -33,7 +33,7 @@ def create_team_route(team: TeamsBase,db: db_dependency):
 def read_teams_route(db: Session = Depends(get_db)):
     return get_teams(db)
     
-@router.get('/{team_id}', status_code=status.HTTP_200_OK,response_model=TeamsBase)
+@router.get('/{team_id}', status_code=status.HTTP_200_OK)
 def get_team_route(team_id: int, db: db_dependency):
     team = get_team(db, team_id) 
     if not team:

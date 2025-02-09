@@ -1,81 +1,102 @@
-document.addEventListener('DOMContentLoaded',  function() {
+document.addEventListener('DOMContentLoaded', function () {
     const pathParts = window.location.pathname.split('/');
     const saveid = pathParts[2];
     let isSimulating = false;
-    btn = document.getElementById('simulate-btn');
+    const btn = document.getElementById('simulate-btn');
+    const statusDisplay = document.getElementById('status-display');
+    const returnbtn = document.getElementById('return-btn');
 
-
-    function parse_date(datestr){
-        console.log(datestr);
-        parts = datestr.split('-');
-        year = parseInt(parts[2]);
-        month = parseInt(parts[1]) - 1;
-        day = parseInt(parts[0]);
-        return new Date(year, month, day);
-    }
-
-    async function get_save(){
-        let response = await fetch(`/api/routers/saves/${saveid}`, { "method": "GET" });
-        let save = await response.json();
-        return save
-    }
-
-
-    async function get_matches(){
-        debugger;
-        let save = await get_save();
-        console.log(save);
-        let team_id = save.Team;
-        console.log(team_id);
-        let response = await fetch(`/matches/get_matches/${team_id}`, { "method": "GET" });
-        let matches = await response.json();
-        return matches;
-    }
-
-    async function get_next_match(matches,date){
-        let matches = await get_matches();
-        
-    }
-
-    console.log('Extracted saveid:', saveid);
-  
- 
-
-    async function simulate(){
-        isSimulating = true;
-        btn.textContent = "stop simulating";
-       // let matches = await get_matches();
-        let save = await get_save();
-        console.log(save);
-        let date = save.Updated;
-        console.log(date);
-        while (isSimulating){
-            console.log("SIMULATING...");
-
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            dateobj = parse_date(date);
-            dateobj.setDate(dateobj.getDate() + 1);
-            let month = dateobj.getMonth() + 1;
-
-            date = `${dateobj.getDate()}-${dateobj.getMonth() + 1}-${dateobj.getFullYear()}`;
-            console.log(date);
-        }
-        let response = await fetch(`/api/routers/saves/${saveid}`, {
-            "method": "PUT",
-            "headers": {
-                "Content-Type": "application/json"
-            },
-            "body": JSON.stringify({ 
-                "Created": "-",
-                "Updated": date,
-                "Team": 0})
+    if (returnbtn) {
+        returnbtn.addEventListener("click", () => {
+            window.location.href = `/game/${saveid}`;
         });
     }
 
-    btn.addEventListener('click', function(){
-        if (isSimulating){
+    function parse_date(datestr) {
+        const parts = datestr.split('-');
+        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    }
+
+    async function get_team(team_id) {
+        try {
+            let response = await fetch(`/api/routers/teams/${team_id}`, { method: "GET" });
+            let team = await response.json();
+            return team.name || "Unknown Team";
+        } catch (error) {
+            console.error("Error fetching team:", error);
+            return "Unknown Team";
+        }
+    }
+
+    async function get_save() {
+        let response = await fetch(`/api/routers/saves/${saveid}`, { method: "GET" });
+        return await response.json();
+    }
+
+    async function get_matches(save) {
+        let team_id = save.Team;
+        let response = await fetch(`/matches/get_matches/${team_id}`, { method: "GET" });
+        let matches_pack = await response.json();
+        let matches = matches_pack.home_matches.concat(matches_pack.away_matches);
+        matches.forEach(match => match.Date = parse_date(match.Date));
+        matches.sort((a, b) => a.Date - b.Date);
+        return matches;
+    }
+
+    async function get_next_match(date, matches) {
+        return matches.find(match => match.Date >= parse_date(date)) || null;
+    }
+
+    async function simulate() {
+        isSimulating = true;
+        btn.textContent = "Stop Simulation";
+        statusDisplay.textContent = "Simulating...";
+
+        let save = await get_save();
+        let date = save.Updated;
+        let matches = await get_matches(save);
+
+        while (isSimulating) {
+            let next_match = await get_next_match(date, matches);
+            if (!next_match) {
+                statusDisplay.innerHTML = `<p class="match-day">🏁 No More Matches Left</p>`;
+                btn.textContent = "Restart Simulation";
+                isSimulating = false;
+                return;
+            }
+
+            let match_date = next_match.Date;
+            statusDisplay.innerHTML = `<p>📅 Current Date: <strong>${date}</strong></p>`;
+
+            if (match_date - parse_date(date) === 0) {
+                let home_team = await get_team(next_match.HomeTeam);
+                let away_team = await get_team(next_match.AwayTeam);
+
+                statusDisplay.innerHTML = `<p class="match-day">⚠️ MATCH DAY! ⚠️</p>
+                                           <p>${home_team} 🆚 ${away_team}</p>`;
+                btn.textContent = "Start Simulation";
+                isSimulating = false;
+                return;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            let dateobj = parse_date(date);
+            dateobj.setDate(dateobj.getDate() + 1);
+            date = `${dateobj.getFullYear()}-${String(dateobj.getMonth() + 1).padStart(2, '0')}-${String(dateobj.getDate()).padStart(2, '0')}`;
+        }
+
+        await fetch(`/api/routers/saves/${saveid}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ Created: "-", Updated: date, Team: 0 })
+        });
+    }
+
+    btn.addEventListener('click', function () {
+        if (isSimulating) {
             isSimulating = false;
-            btn.textContent = "simulate";
+            btn.textContent = "Start Simulation";
+            statusDisplay.textContent = "Simulation stopped.";
         } else {
             simulate();
         }

@@ -35,10 +35,6 @@ def get_saves(db: Session):
 
 def update_date(db: Session,  save_id:int , save: SavesBase):
     db_save = db.query(Saves).filter(Saves.id == save_id).first()
-    print(type(save))
-    print(save)
-    print(db_save.Updated)
-    print(save.Updated)
     db_save.Updated = save.Updated
     db.commit()
     db.refresh(db_save)
