@@ -1,15 +1,23 @@
+import sys 
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from fastapi import FastAPI, HTTPException, Depends, status,Request,Form
 from pydantic import BaseModel
 from typing import Annotated
 from app.db.database import engine, SessionLocal,init_db
 from sqlalchemy.orm import Session
-from .api.routers import players,teams,matches,saves,matchevents,leaguetable,transfers,game,teammanagement,simulate
+from app.api.routers import players,teams,matches,saves,matchevents,leaguetable,transfers,game,teammanagement,simulate
 from fastapi.responses import HTMLResponse,RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from datetime import datetime
 import logging
 from fastapi.middleware.cors import CORSMiddleware
+import tensorflow as tf
+
+
+model  = tf.keras.models.load_model("predictor.keras")
 
 
 init_db()
@@ -63,3 +71,5 @@ def home(request:Request):
     except Exception as e:
         logging.error(f"Error: {e}")
         return {"error": str(e)}
+    
+

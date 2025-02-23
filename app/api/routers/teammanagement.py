@@ -4,6 +4,7 @@ from app.db.database import engine, SessionLocal
 from sqlalchemy.orm import Session
 from typing import Annotated
 from app.models import Players,Teams,Saves
+from fastapi.responses import JSONResponse
 
 
 
@@ -68,6 +69,11 @@ async def remove_from_startingxi(player_id:int, request:Request, db:db_dependenc
         return {"success":"Player removed from starting XI"}
     else:
         return {"error":"Player not in starting XI"}
+    
+
+@router.get("/teammanagement/startingxi/getstartingxi")
+async def get_starting_xi(request:Request):
+    return JSONResponse(content={"starting_XI": starting_XI}, status_code=200)
 
 
     

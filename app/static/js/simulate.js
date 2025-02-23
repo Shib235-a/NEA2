@@ -47,6 +47,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return matches.find(match => match.Date >= parse_date(date)) || null;
     }
 
+    async function simulate_match(match_id) {
+        console.log(match_id);
+        let response1 = await fetch("/teammanagement/startingxi/getstartingxi")
+        let startingxi = await response1.json();
+        console.log(startingxi);
+        let response = await fetch ("/simulate/simulatematch/" + match_id, { method: "POST" ,body: JSON.stringify(startingxi)});
+        let result = await response.json();
+
+    }
+
     async function simulate() {
         isSimulating = true;
         btn.textContent = "Stop Simulation";
@@ -71,11 +81,22 @@ document.addEventListener('DOMContentLoaded', function () {
             if (match_date - parse_date(date) === 0) {
                 let home_team = await get_team(next_match.HomeTeam);
                 let away_team = await get_team(next_match.AwayTeam);
+                let matchButton = document.createElement("button");
+                matchButton.textContent = "Simulate Match";
+                matchButton.id = "simulate-match-btn";
+
+                btn.parentNode.insertBefore(matchButton, btn.nextSibling);
+
 
                 statusDisplay.innerHTML = `<p class="match-day">⚠️ MATCH DAY! ⚠️</p>
                                            <p>${home_team} 🆚 ${away_team}</p>`;
-                btn.textContent = "Start Simulation";
+                btn.textContent = "";
                 isSimulating = false;
+
+                matchButton.addEventListener("click", function () {
+                    simulate_match(next_match.id);
+                });
+
                 return;
             }
 
