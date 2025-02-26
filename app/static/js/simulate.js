@@ -48,12 +48,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function simulate_match(match_id) {
-        console.log(match_id);
         let response1 = await fetch("/teammanagement/startingxi/getstartingxi")
-        let startingxi = await response1.json();
-        console.log(startingxi);
-        let response = await fetch ("/simulate/simulatematch/" + match_id, { method: "POST" ,body: JSON.stringify(startingxi)});
-        let result = await response.json();
+        let body = await response1.json();
+        let startingxi = body["starting_XI"];
+        if (startingxi.GK.length < 1) {
+            alert("You need to set your starting XI before simulating a match.");
+            return;
+        }
+        else{
+            let response = await fetch ("/simulate/simulatematch/" + match_id, { method: "POST" ,body: JSON.stringify(startingxi)});
+            let result = await response.json();
+        }
 
     }
 
