@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return matches.find(match => match.Date >= parse_date(date)) || null;
     }
 
-    async function simulate_match(match_id) {
+    async function simulate_match(match_id,home_team,away_team,date) {
         let response1 = await fetch("/teammanagement/startingxi/getstartingxi")
         let body = await response1.json();
         let startingxi = body["starting_XI"];
@@ -56,8 +56,48 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         else{
-            let response = await fetch ("/simulate/simulatematch/" + match_id, { method: "POST" ,body: JSON.stringify(startingxi)});
-            let result = await response.json();
+            let response = await fetch (`/simulate/simulatematch/${saveid}/${match_id}` , { method: "POST" ,body: JSON.stringify(startingxi)});
+            let values = await response.json();
+            console.log(values);
+            let home_goals = parseInt(values.home_goals);
+            let away_goals = parseInt(values.away_goals);
+    
+            let home_scorers = values.home_scorers.length > 0 ? values.home_scorers.map(player => player.name).join(', ') : "None";
+        
+            let away_scorers = values.away_scorers.length > 0 ? values.away_scorers.map(player => player.name).join(', ') : "None";
+        
+            let home_assisters = values.home_assisters.length > 0 ? values.home_assisters.map(player => player.name).join(', ') : "None";
+        
+            let away_assisters = values.away_assisters.length > 0 ? values.away_assisters.map(player => player.name).join(', ') : "None";
+
+
+    
+            // Update the UI with the match result
+            statusDisplay.innerHTML = `
+                <p class="match-day">🏆 MATCH RESULT 🏆</p>
+                <p><strong>${home_team} ${home_goals} - ${away_goals} ${away_team}</strong></p>
+                <p>⚽ Scorers:</p>
+                <p>${home_team}: ${home_scorers}</p>
+                <p>${away_team}: ${away_scorers}</p>
+                <p>🎯 Assisters:</p>
+                <p>${home_team}: ${home_assisters}</p>
+                <p>${away_team}: ${away_assisters}</p>
+            `;
+
+            let dateobj = parse_date(date);
+            dateobj.setDate(dateobj.getDate() + 1);
+            date = `${dateobj.getFullYear()}-${String(dateobj.getMonth() + 1).padStart(2, '0')}-${String(dateobj.getDate()).padStart(2, '0')}`;
+
+            await fetch(`/api/routers/saves/${saveid}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ Created: "-", Updated: date, Team: 0 })
+            });
+
+            let matchButton = document.getElementById("simulate-match-btn");
+            matchButton.remove();
+            btn.style.display = "block";
+            btn.textContent = "Start Simulation";
         }
 
     }
@@ -89,17 +129,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 let matchButton = document.createElement("button");
                 matchButton.textContent = "Simulate Match";
                 matchButton.id = "simulate-match-btn";
+                let div  = document.getElementsByClassName("container")[0];
+                console.log(div);
+                div.insertBefore(matchButton,div.children[2]);
 
-                btn.parentNode.insertBefore(matchButton, btn.nextSibling);
 
 
                 statusDisplay.innerHTML = `<p class="match-day">⚠️ MATCH DAY! ⚠️</p>
                                            <p>${home_team} 🆚 ${away_team}</p>`;
-                btn.textContent = "";
+                btn.style.display = "none";
                 isSimulating = false;
 
                 matchButton.addEventListener("click", function () {
-                    simulate_match(next_match.id);
+                    simulate_match(next_match.id,home_team,away_team,date);
                 });
 
                 return;

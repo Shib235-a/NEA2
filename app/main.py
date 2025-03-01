@@ -14,10 +14,9 @@ from fastapi.staticfiles import StaticFiles
 from datetime import datetime
 import logging
 from fastapi.middleware.cors import CORSMiddleware
-import tensorflow as tf
 
 
-model  = tf.keras.models.load_model("predictor.keras")
+
 
 
 init_db()

@@ -14,7 +14,7 @@ def get_matchevents(db: Session, matchevent_id:int):
 
 def delete_matchevents(db: Session, matchevent_id:int):
     try:
-        db.query(MatchEvents).filter(MatchEvents.matchevent_id == matchevent_id).delete()
+        db.query(MatchEvents).filter(MatchEvents.id == matchevent_id).delete()
         db.commit()
     except Exception as e:
         print("Error: ", e)
