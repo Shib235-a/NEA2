@@ -33,6 +33,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return await response.json();
     }
 
+    async function get_other_matches(save){
+        let team_id = save.Team;
+        let response = await fetch(`/matches/get_other_matches/${team_id}`, { method: "GET" });
+        let matches = await response.json();
+        matches.forEach(match => match.Date = parse_date(match.Date));
+        matches.sort((a, b) => a.Date - b.Date);
+        return matches;
+    }
+
+
     async function get_matches(save) {
         let team_id = save.Team;
         let response = await fetch(`/matches/get_matches/${team_id}`, { method: "GET" });
@@ -110,9 +120,21 @@ document.addEventListener('DOMContentLoaded', function () {
         let save = await get_save();
         let date = save.Updated;
         let matches = await get_matches(save);
+        let other_matches = await get_other_matches(save);
 
         while (isSimulating) {
             let next_match = await get_next_match(date, matches);
+            let day_matches = [];
+            other_matches.forEach(match => {if (match.Date - parse_date(date) === 0) day_matches.push(match)});
+            if (day_matches.length > 0) {
+                for (let i = 0; i < day_matches.length; i++) {
+                    let match_id = day_matches[i].id;
+                    await fetch(`/simulate/simulateothermatch/${saveid}/${match_id}`, { method: "POST" });
+                }
+            }
+
+
+
             if (!next_match) {
                 statusDisplay.innerHTML = `<p class="match-day">🏁 No More Matches Left</p>`;
                 btn.textContent = "Restart Simulation";

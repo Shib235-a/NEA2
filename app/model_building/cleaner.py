@@ -29,7 +29,9 @@ class PreProcessor:
     "Burnley":20,
     "Sheffield Utd":21,
     "Leeds United":22,
-    "Luton Town":23
+    "Luton Town":23,
+    "Watford":24,
+    "Norwich City":25
   }
 
 

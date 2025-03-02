@@ -102,6 +102,7 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
     opponent_code = user_team_df['opp_code'].unique()[0]
     user_code = user_team_df['team'].unique()[0]
     opponent_df = pd.DataFrame([i for i in player_list if i['team'] == opponent_code])
+
     gks = opponent_df.loc[opponent_df['position'] == 'GK']
     defs = opponent_df.loc[opponent_df['position'].isin(['CB','RB','LB','RWB','LWB'])]
     mids = opponent_df.loc[opponent_df['position'].isin(['CM','CDM','CAM'])]
@@ -109,7 +110,6 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
 
     opponent_df.loc[opponent_df['id'] == gks.loc[gks['overall'].idxmax(),'id'],'starts'] = 1
 
-    
  
     for i in range(4):
         opponent_df.loc[opponent_df['id'] == defs.loc[defs['overall'].idxmax(),'id'],'starts'] = 1
@@ -243,6 +243,9 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
 
     away_goals = int(max(set(away_goal_list),key=away_goal_list.count))
 
+    home_goals = home_goals//2
+    away_goals = away_goals//2
+
     merged_player_df['goals_pred'] = predictions[3]
     home_scorers = merged_player_df.loc[merged_player_df['team']==home_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[:home_goals,:]
     away_scorers = merged_player_df.loc[merged_player_df['team']==away_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[:away_goals,:]
@@ -303,7 +306,235 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
     return {"result":result_dict[match_result],"home_goals":home_goals,"away_goals":away_goals,"home_scorers":home_scorers.to_dict(orient="records"),"away_scorers":away_scorers.to_dict(orient="records"),"home_assisters":home_assisters.to_dict(orient="records"),"away_assisters":away_assisters.to_dict(orient="records")}
 
 
+@router.post("/simulate/simulateothermatch/{save_id}/{match_id}")
+async def simulate_other_match(request:Request,db: db_dependency,match_id: int,save_id: int):
+    match = db.query(Matches).filter(Matches.id == match_id).first()
+    home_team = match.HomeTeam
+    away_team = match.AwayTeam
 
+    home_players = db.query(Players).filter(Players.team == home_team).all()
+    away_players = db.query(Players).filter(Players.team == away_team).all()
 
+    player_list = []
+    for player in home_players:
+        player_dict = vars(player)
+        del player_dict['_sa_instance_state']
+        player_dict['opp_code'] = away_team
+        player_list.append(player_dict)
+    for player in away_players:
+        player_dict = vars(player)
+        del player_dict['_sa_instance_state']
+        player_dict['opp_code'] = home_team
+        player_list.append(player_dict)
+
+    home_df = pd.DataFrame([i for i in player_list if i['team'] == home_team])
+    away_df = pd.DataFrame([i for i in player_list if i['team'] == away_team])
+
+    home_overall = home_df['overall'].mean()
+    away_overall = away_df['overall'].mean()
+
+    home_form = 0
+    away_form = 0
+
+    home_events = db.query(MatchEvents).filter((MatchEvents.Team == home_team) & (MatchEvents.Save == save_id)).distinct(MatchEvents.Match).order_by(MatchEvents.Match.desc()).limit(5).all()
+    away_events = db.query(MatchEvents).filter((MatchEvents.Team == away_team) & (MatchEvents.Save == save_id)).distinct(MatchEvents.Match).order_by(MatchEvents.Match.desc()).limit(5).all()
+
+    home_game_count = pd.Series([i.Match for i in home_events]).unique().shape[0]
+    away_game_count = pd.Series([i.Match for i in away_events]).unique().shape[0]
+
+    try:
+        for event in home_events:
+            if event.Event == "Goal":
+                home_form += 1
+    except:
+        pass
+
+    try:
+        for event in away_events:
+            if event.Event == "Goal":
+                away_form += 1
+    except:
+        pass
+
+    try:
+        home_form = home_form/home_game_count
+        away_form = away_form/away_game_count
+    except:
+        pass
+
+    
+    home_gks = home_df.loc[home_df['position'] == 'GK']
+    home_defs = home_df.loc[home_df['position'].isin(['CB','RB','LB','RWB','LWB'])]
+    home_mids = home_df.loc[home_df['position'].isin(['CM','CDM','CAM'])]
+    home_atts = home_df.loc[home_df['position'].isin(['ST','CF','RW','LW','RM','LM','RF','LF'])]
+
+    home_df.loc[home_df['id'] == home_gks.loc[home_gks['overall'].idxmax(),'id'],'starts'] = 1
+
+ 
+    for i in range(4):
+        home_df.loc[home_df['id'] == home_defs.loc[home_defs['overall'].idxmax(),'id'],'starts'] = 1
+        home_defs = home_defs.drop(home_defs['overall'].idxmax())
+    
+    
+    for i in range(3):
+        home_df.loc[home_df['id'] == home_mids.loc[home_mids['overall'].idxmax(),'id'],'starts'] = 1
+        home_mids = home_mids.drop(home_mids['overall'].idxmax())
+    
+   
+    for i in range(3):
+        home_df.loc[home_df['id'] == home_atts.loc[home_atts['overall'].idxmax(),'id'],'starts'] = 1
+        home_atts = home_atts.drop(home_atts['overall'].idxmax())
+
+    
+    away_gks = away_df.loc[away_df['position'] == 'GK']
+    away_defs = away_df.loc[away_df['position'].isin(['CB','RB','LB','RWB','LWB'])]
+    away_mids = away_df.loc[away_df['position'].isin(['CM','CDM','CAM'])]
+    away_atts = away_df.loc[away_df['position'].isin(['ST','CF','RW','LW','RM','LM','RF','LF'])]
+
+    away_df.loc[away_df['id'] == away_gks.loc[away_gks['overall'].idxmax(),'id'],'starts'] = 1
+    
+    for i in range(4):
+        away_df.loc[away_df['id'] == away_defs.loc[away_defs['overall'].idxmax(),'id'],'starts'] = 1
+        away_defs = away_defs.drop(away_defs['overall'].idxmax())
+    
+    for i in range(3):
+        away_df.loc[away_df['id'] == away_mids.loc[away_mids['overall'].idxmax(),'id'],'starts'] = 1
+        away_mids = away_mids.drop(away_mids['overall'].idxmax())
+    
+    for i in range(3):
+        away_df.loc[away_df['id'] == away_atts.loc[away_atts['overall'].idxmax(),'id'],'starts'] = 1
+        away_atts = away_atts.drop(away_atts['overall'].idxmax())
+    
+    home_df_starting = home_df.loc[home_df['starts'] == 1].copy().reset_index(drop=True)
+    away_df_starting = away_df.loc[away_df['starts'] == 1].copy().reset_index(drop=True)
+
+    merged_player_df = pd.concat([home_df_starting,away_df_starting],axis=0).reset_index(drop=True)
+
+    merged_player_df['home_code'] = [home_team for i in range(22)]
+    merged_player_df['away_code'] = [away_team for i in range(22)]
+    merged_player_df['home_overall'] = [home_overall for i in range(22)]
+    merged_player_df['away_overall'] = [away_overall for i in range(22)]
+    merged_player_df['home_rolling_goals'] = [home_form for i in range(22)]
+    merged_player_df['away_rolling_goals'] = [away_form for i in range(22)]
+
+    for player_id in merged_player_df['id']:
+        player_events = db.query(MatchEvents).filter((MatchEvents.Player == player_id) & (MatchEvents.Save == save_id)).distinct(MatchEvents.Match).order_by(MatchEvents.Match.desc()).limit(5).all()
+        goals = 0
+        assists = 0
+        red_cards = 0
+        try:
+            for event in player_events:
+                if event.Event == "Goal":
+                    goals += 1
+                if event.Event == "Assist":
+                    assists += 1
+                if event.Event == "Red Card":
+                    red_cards += 1
+        except:
+            pass
+
+        game_count = pd.Series([i.Match for i in player_events]).unique().shape[0]
+        try:
+            goals = goals/game_count
+            assists = assists/game_count
+            red_cards = red_cards/game_count
+        except:
+            pass
+
+        merged_player_df.loc[merged_player_df['id'] == player_id,'rolling_goals'] = goals
+        merged_player_df.loc[merged_player_df['id'] == player_id,'rolling_assists'] = assists
+        merged_player_df.loc[merged_player_df['id'] == player_id,'rolling_red_cards'] = red_cards
+    
+    match_features = get_numerical_match_inputs(merged_player_df)
+    player_features = get_numerical_player_inputs(merged_player_df)
+
+    predictions = model.predict([
+        merged_player_df['home_code'].values,
+        merged_player_df['away_code'].values,
+        match_features,
+        merged_player_df['team'].values,
+        merged_player_df['opp_code'].values,
+        player_features,
+        merged_player_df['starts'].values
+    ])
+
+    result_probs = predictions[0]
+    result_list = []
+
+    for prob in result_probs:
+        result_list.append(np.argmax(prob))
+
+    match_result = max(set(result_list),key=result_list.count)
+
+    home_goal_arr = predictions[1]
+    home_goal_arr = np.round(home_goal_arr)
+    home_goal_list = []
+    for i in home_goal_arr:
+        home_goal_list.append(i[0])
+    
+    home_goals = int(max(set(home_goal_list),key=home_goal_list.count))
+
+    away_goal_arr = predictions[2]
+    away_goal_arr = np.round(away_goal_arr)
+    away_goal_list = []
+    for i in away_goal_arr:
+        away_goal_list.append(i[0])
+    
+    away_goals = int(max(set(away_goal_list),key=away_goal_list.count))
+
+    home_goals = home_goals//2
+    away_goals = away_goals//2
+
+    merged_player_df['goals_pred'] = predictions[3]
+    home_scorers = merged_player_df.loc[merged_player_df['team']==home_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[:home_goals,:]
+    away_scorers = merged_player_df.loc[merged_player_df['team']==away_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[:away_goals,:]
+
+    merged_player_df['assists_pred'] = predictions[4]
+    home_assisters = merged_player_df.loc[merged_player_df['team']==home_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[:home_goals,:]
+    away_assisters = merged_player_df.loc[merged_player_df['team']==away_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[:away_goals,:]
+
+    for player in home_scorers['name']:
+        if merged_player_df.loc[merged_player_df['name'] == player,'position'].values[0] == "GK":
+            home_scorers = home_scorers.drop(home_scorers[home_scorers['name'] == player].index)
+            home_scorers = home_scorers._append(merged_player_df.loc[merged_player_df['team']==home_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[home_goals:home_goals+1,:])
+
+    for player in away_scorers['name']:
+        if merged_player_df.loc[merged_player_df['name'] == player,'position'].values[0] == "GK":
+            away_scorers = away_scorers.drop(away_scorers[away_scorers['name'] == player].index)
+            away_scorers = away_scorers._append(merged_player_df.loc[merged_player_df['team']==away_team,["name","goals_pred"]].sort_values(by="goals_pred",ascending=False).iloc[away_goals:away_goals+1,:])
+    
+    for player in home_assisters['name']:
+        if merged_player_df.loc[merged_player_df['name'] == player,'position'].values[0] == "GK":
+            home_assisters = home_assisters.drop(home_assisters[home_assisters['name'] == player].index)
+            home_assisters = home_assisters._append(merged_player_df.loc[merged_player_df['team']==home_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[home_goals:home_goals+1,:])
+    
+
+    for player in away_assisters['name']:
+        if merged_player_df.loc[merged_player_df['name'] == player,'position'].values[0] == "GK":
+            away_assisters = away_assisters.drop(away_assisters[away_assisters['name'] == player].index)
+            away_assisters = away_assisters._append(merged_player_df.loc[merged_player_df['team']==away_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[away_goals:away_goals+1,:])
+
+    if home_goals == 1:
+        if home_scorers['name'].values[0] == home_assisters['name'].values[0]:
+            home_assisters = merged_player_df.loc[merged_player_df['team']==home_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[home_goals:home_goals+1,:]
+            if merged_player_df.loc[merged_player_df['name'] == home_assisters['name'].values[0],'position'].values[0] == "GK":
+                home_assisters = merged_player_df.loc[merged_player_df['team']==away_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[home_goals+1:home_goals+2,:]
+    
+    if away_goals == 1:
+        if away_scorers['name'].values[0] == away_assisters['name'].values[0]:
+            away_assisters = merged_player_df.loc[merged_player_df['team']==away_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[away_goals:away_goals+1,:]
+            if merged_player_df.loc[merged_player_df['name'] == away_assisters['name'].values[0],'position'].values[0] == "GK":
+                away_assisters = merged_player_df.loc[merged_player_df['team']==away_team,["name","assists_pred"]].sort_values(by="assists_pred",ascending=False).iloc[away_goals+1:away_goals+2,:]
+
+    for i in home_scorers['name']:
+        db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=home_team,Event="Goal",Save=save_id))
+    for i in away_scorers['name']:
+        db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=away_team,Event="Goal",Save=save_id))
+    for i in home_assisters['name']:
+        db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=home_team,Event="Assist",Save=save_id))
+    for i in away_assisters['name']:
+        db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=away_team,Event="Assist",Save=save_id))
+    
+    db.commit()
         
-
+    return {"result":result_dict[match_result],"home_goals":home_goals,"away_goals":away_goals,"home_scorers":home_scorers.to_dict(orient="records"),"away_scorers":away_scorers.to_dict(orient="records"),"home_assisters":home_assisters.to_dict(orient="records"),"away_assisters":away_assisters.to_dict(orient="records")}

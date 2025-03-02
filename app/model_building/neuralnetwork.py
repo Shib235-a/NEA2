@@ -7,6 +7,7 @@ from tensorflow.keras.optimizers import Adam # type: ignore
 from tensorflow.keras.callbacks import LearningRateScheduler # type: ignore
 from tensorflow.keras.utils import to_categorical # type: ignore
 from sklearn.utils.class_weight import compute_sample_weight
+from tensorflow.keras.losses import Huber
 import numpy as np
 
 
@@ -265,10 +266,10 @@ class FootballPredictionModel:
           optimizer=Adam(),
           loss={
               "result_output": "categorical_crossentropy",
-              "home_goals_output": "mse",
-              "away_goals_output": "mse",
-              "goals_output": "mse",
-              "assists_output": "mse",
+              "home_goals_output": Huber(delta=1.0),
+              "away_goals_output": Huber(delta=1.0),
+              "goals_output": Huber(delta=1.0),
+              "assists_output": Huber(delta=1.0),
               "red_cards_output": "categorical_crossentropy"
           },
           metrics={
@@ -278,15 +279,7 @@ class FootballPredictionModel:
               "goals_output": "mae",
               "assists_output": "mae",
               "red_cards_output": "accuracy"
-          },
-           loss_weights={
-            'result_output': 1,
-            'home_goals_output': 1,
-            'away_goals_output': 1,
-            'goals_output': 7.5,    # More weight on player goals
-            'assists_output': 7.5,  # More weight on player assists
-            'red_cards_output': 1.0
-        }
+          }
       )
 
       self.joint_model = model
@@ -328,11 +321,11 @@ class FootballPredictionModel:
           epochs=20,
           sample_weight=[
               np.array([1.0 for _ in range(len(joint_df['result']))]),
-              np.array([1.0 for _ in range(len(joint_df['home_goals']))]),
-              np.array([1.0 for _ in range(len(joint_df['away_goals']))]),
+              home_goals_weights - 0.2,
+              away_goals_weights - 0.2,
               goal_weights + 0.2,
               assist_weights + 0.2,
-              np.array([1.0 for _ in range(len(joint_df['red_cards']))])
+              np.array([0.5 for _ in range(len(joint_df['red_cards']))])
           ],
           callbacks=[clr_callback]
 

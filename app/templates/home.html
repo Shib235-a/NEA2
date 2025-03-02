@@ -26,11 +26,22 @@
             } else {
                 savesContainer.innerHTML = "<h3>Previous Saves</h3>";
                 saves.forEach(save => {
+                    let deletebtn = document.createElement("button");
+                    deletebtn.innerText = `Delete Save ${save.id}`;
                     let btn = document.createElement("button");
                     let teamName = teamMap.get(save.Team) || "Unknown";
                     btn.innerText = `Load Save ${save.id}  (Team: ${teamName})`;
                     btn.onclick = () => startGame(save.id);
+                    deletebtn.onclick = async () => {
+                        let response = await fetch(`/api/routers/saves/${save.id}`, { method: "DELETE" });
+                        if (response.ok) {
+                            loadSaves();
+                        } else {
+                            alert("Error deleting save.");
+                        }
+                    };
                     savesContainer.appendChild(btn);
+                    savesContainer.appendChild(deletebtn);
                     savesContainer.appendChild(document.createElement("br"));
 
                 });
@@ -111,5 +122,6 @@
     <h3>Create New Save</h3>
     <select id="teamSelect"></select>
     <button onclick="createSave()">Create Save</button>
+
 </body>
 </html>

@@ -76,5 +76,12 @@ async def get_starting_xi(request:Request):
     return JSONResponse(content={"starting_XI": starting_XI}, status_code=200)
 
 
+@router.post("/teammanagement/startingxi/reset")
+async def reset_starting_xi(request:Request):
+    global starting_XI
+    starting_XI = {"GK":[],"DEF":[],"MID":[],"ATT":[]}
+    return {"success":"Starting XI reset"}
+
+
     
     

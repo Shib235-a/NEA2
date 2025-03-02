@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const teamManagementBtn = document.getElementById("team-management-btn");
     const simulateBtn = document.getElementById("simulate-btn");
+    const homeBtn = document.getElementById("home-btn");
 
     console.log("Simulate Button:", simulateBtn);
 
@@ -21,6 +22,14 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log("Team manage button exist");
         teamManagementBtn.addEventListener("click", () => {
             window.location.href = `/teammanagement/${saveId}`;
+        });
+    }
+
+    if (homeBtn) {
+        console.log("Home button exist");
+        homeBtn.addEventListener("click", async () => {
+            await fetch("/teammanagement/startingxi/reset", { method: "POST" });
+            window.location.href = "/";
         });
     }
 
