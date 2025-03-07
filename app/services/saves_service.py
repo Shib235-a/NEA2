@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from app.models import Saves,MatchEvents
+from app.models import Saves,MatchEvents,LeagueTable
 from app.schemas import SavesBase,MatchEventsBase
 from fastapi.responses import JSONResponse
 
@@ -24,6 +24,7 @@ def delete_save(db: Session, save_id: int):
     try:
         db.query(Saves).filter(Saves.id == save_id).delete()
         db.query(MatchEvents).filter(MatchEvents.Save == save_id).delete()
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id).delete()
         db.commit()
     except Exception as e:
         print("Error: ", e)

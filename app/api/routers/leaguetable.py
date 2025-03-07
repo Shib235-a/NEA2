@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from app.models import Players, Teams, Matches, Saves, MatchEvents, LeagueTable,Transfers
 from app.db.database import engine, SessionLocal
-from fastapi import FastAPI, HTTPException, Depends, status, APIRouter
+from fastapi import FastAPI, HTTPException, Depends, status, APIRouter, Request
 from pydantic import BaseModel
 from typing import Annotated
 import app.models as models
@@ -11,7 +11,7 @@ from app.services.leaguetable_service import *
 
 
 
-router = APIRouter(prefix="/leaguetable", tags=["leaguetable"])
+router = APIRouter(prefix="/api/routers/leaguetable", tags=["leaguetable"])
 
 
 
@@ -39,4 +39,11 @@ def get_league_table_route(league_table_id: int, db: db_dependency):
 @router.delete('/{league_table_id}', status_code=status.HTTP_200_OK)
 def delete_league_table_route(league_table_id: int, db: db_dependency):
     return delete_leaguetable(db, league_table_id)
+
+
+@router.put("updaterow/{save_id}/{team_id}", status_code=status.HTTP_200_OK)
+async def update_league_table(save_id: int,team_id: int,db: db_dependency,request:Request):
+    stats = request.json()
+    
+    return update_league_table(db, save_id,team_id)
 

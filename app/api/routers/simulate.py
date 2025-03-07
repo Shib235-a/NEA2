@@ -3,7 +3,7 @@ from fastapi.templating import Jinja2Templates
 from app.db.database import engine, SessionLocal
 from sqlalchemy.orm import Session
 from typing import Annotated
-from app.models import Players,Teams,Saves,Matches,MatchEvents
+from app.models import Players,Teams,Saves,Matches,MatchEvents,LeagueTable
 from app.services import update_date
 import pandas as pd
 import tensorflow as tf
@@ -298,8 +298,62 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
     for i in away_assisters['name']:
         db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=away_team,Event="Assist",Save=save_id))
     
-    db.commit()
+    
 
+    if home_goals > away_goals:
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Wins: LeagueTable.Wins + 1,
+            LeagueTable.Points: LeagueTable.Points + 3,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (home_goals - away_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Losses: LeagueTable.Losses + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (away_goals - home_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+    elif away_goals > home_goals:
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Losses: LeagueTable.Losses + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (home_goals - away_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Wins: LeagueTable.Wins + 1,
+            LeagueTable.Points: LeagueTable.Points + 3,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (away_goals - home_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+    else:  # Draw
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Draws: LeagueTable.Draws + 1,
+            LeagueTable.Points: LeagueTable.Points + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Draws: LeagueTable.Draws + 1,
+            LeagueTable.Points: LeagueTable.Points + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+    db.commit()
 
     print(merged_player_df)
 
@@ -535,6 +589,60 @@ async def simulate_other_match(request:Request,db: db_dependency,match_id: int,s
     for i in away_assisters['name']:
         db.add(MatchEvents(Match=match_id,Player=int(merged_player_df.loc[merged_player_df['name'] == i,'id'].values[0]),Team=away_team,Event="Assist",Save=save_id))
     
+
+    if home_goals > away_goals:
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Wins: LeagueTable.Wins + 1,
+            LeagueTable.Points: LeagueTable.Points + 3,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (home_goals - away_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Losses: LeagueTable.Losses + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (away_goals - home_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+    elif away_goals > home_goals:
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Losses: LeagueTable.Losses + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (home_goals - away_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Wins: LeagueTable.Wins + 1,
+            LeagueTable.Points: LeagueTable.Points + 3,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.GoalDifference: LeagueTable.GoalDifference + (away_goals - home_goals),
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+    else:  # Draw
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == home_team).update({
+            LeagueTable.Draws: LeagueTable.Draws + 1,
+            LeagueTable.Points: LeagueTable.Points + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + home_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + away_goals,
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+
+        db.query(LeagueTable).filter(LeagueTable.Save == save_id, LeagueTable.Team == away_team).update({
+            LeagueTable.Draws: LeagueTable.Draws + 1,
+            LeagueTable.Points: LeagueTable.Points + 1,
+            LeagueTable.GoalsFor: LeagueTable.GoalsFor + away_goals,
+            LeagueTable.GoalsAgainst: LeagueTable.GoalsAgainst + home_goals,
+            LeagueTable.Played: LeagueTable.Played + 1
+        }, synchronize_session=False)
+        
     db.commit()
         
     return {"result":result_dict[match_result],"home_goals":home_goals,"away_goals":away_goals,"home_scorers":home_scorers.to_dict(orient="records"),"away_scorers":away_scorers.to_dict(orient="records"),"home_assisters":home_assisters.to_dict(orient="records"),"away_assisters":away_assisters.to_dict(orient="records")}

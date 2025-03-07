@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const teamManagementBtn = document.getElementById("team-management-btn");
     const simulateBtn = document.getElementById("simulate-btn");
     const homeBtn = document.getElementById("home-btn");
+    const leaguetableBtn = document.getElementById("view-table-btn");
 
     console.log("Simulate Button:", simulateBtn);
 
@@ -32,6 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/";
         });
     }
+
+    leaguetableBtn.addEventListener("click", () => {
+        window.location.href = `/viewtable/${saveId}`;
+    });
 
     
 });

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>League Table</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .first-row {
+            background-color: green;
+        }
+
+        .second-third-fourth-row {
+            background-color: blue;
+        }
+
+        .fifth-sixth-row {
+            background-color: orange;
+        }
+
+        .last-three-rows {
+            background-color: red;
+        }
+    </style>
+</head>
+<body>
+    <div id="table-container"></div>
+    <script src="{{ url_for('static', path='/js/viewtable.js') }}"></script>
+</body>
+</html>

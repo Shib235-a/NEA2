@@ -10,11 +10,11 @@ def create_leaguetable(db: Session, leaguetable: LeagueTableBase):
     return db_leaguetable
 
 def get_leaguetable(db: Session, league_id:int):
-    return db.query(LeagueTable).filter(LeagueTable.league_id == league_id).first()
+    return db.query(LeagueTable).filter(LeagueTable.id == league_id).first()
 
 def delete_leaguetable(db: Session, league_id:int):
     try:
-        db.query(LeagueTable).filter(LeagueTable.league_id == league_id).delete()
+        db.query(LeagueTable).filter(LeagueTable.id == league_id).delete()
         db.commit()
     except Exception as e:
         print("Error: ", e)
