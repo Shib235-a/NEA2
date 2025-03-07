@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfers Page</title>
+</head>
+<body>
+    <button id="return-btn">Return</button>
+    <h1>Transfers Page</h1>
+
+    <h2>Transfers Made</h2>
+    <table border="1">
+        <tr>
+            <th>Player Name</th>
+            <th>From Team</th>
+            <th>To Team</th>
+        </tr>
+        {% for transfer in transfers_made %}
+        <tr>
+            <td>{{ transfer.player_name }}</td>
+            <td>{{ transfer.from_team_name }}</td>
+            <td>{{ transfer.to_team_name }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Search Players</h2>
+    <form method="get">
+        <input type="hidden" name="save_id" value="{{ save_id }}">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name">
+        
+        <label for="team">Team:</label>
+        <input type="text" id="team" name="team">
+        
+        <label for="nationality">Nationality:</label>
+        <input type="text" id="nationality" name="nationality">
+
+        <label for="position">Position:</label>
+        <input type="text" id="position" name="position">
+        
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Available Players</h2>
+    <table border="1">
+        <tr>
+            <th>Player Name</th>
+            <th>Team</th>
+            <th>Nationality</th>
+            <th>Position</th>
+            <th>Overall</th>
+            <th>Action</th>
+        </tr>
+        {% for player in available_players %}
+        <tr>
+            <td>{{ player.name }}</td>
+            <td>{{ player.team_name }}</td>
+            <td>{{ player.nationality }}</td>
+            <td>{{ player.position }}</td>
+            <td>{{ player.overall }}</td>
+            <td><button id = "make-transfer-btn" onclick="makeTransfer('{{ player.id }}')">Transfer</button></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <script src="{{ url_for('static', path='/js/transfers.js') }}"></script>
+</body>
+</html>

@@ -10,11 +10,11 @@ def create_match(db: Session, match: MatchesBase):
     return db_match
 
 def get_match(db: Session, match_id:int):
-    return db.query(Matches).filter(Matches.match_id == match_id).first()
+    return db.query(Matches).filter(Matches.id == match_id).first()
 
 def delete_matches(db: Session, match_id:int):
     try:
-        db.query(Matches).filter(Matches.match_id == match_id).delete()
+        db.query(Matches).filter(Matches.id == match_id).delete()
         db.commit()
     except Exception as e:
         print("Error: ", e)

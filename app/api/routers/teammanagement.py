@@ -3,7 +3,7 @@ from fastapi.templating import Jinja2Templates
 from app.db.database import engine, SessionLocal
 from sqlalchemy.orm import Session
 from typing import Annotated
-from app.models import Players,Teams,Saves
+from app.models import Players,Teams,Saves,Transfers
 from fastapi.responses import JSONResponse
 
 
@@ -43,12 +43,12 @@ formation = {"GK":1,"DEF":4,"MID":3,"ATT":3}
 @router.get("/teammanagement/{save_id}")
 async def manage_team_page(save_id: int, request: Request,db: db_dependency):
     save = db.query(Saves).filter(Saves.id == save_id).first()
-    print(save.__dict__)
-
     team = db.query(Teams).filter(Teams.id == save.Team).first()
-
-    print(team.__dict__)
+    transfers = db.query(Transfers).filter(Transfers.Save == save_id).all()
     players = db.query(Players).filter(Players.team == team.id).all()
+    for transfer in transfers:
+        player = db.query(Players).filter(Players.id == transfer.Player).first()
+        players.append(player)
     return templates.TemplateResponse("manageteam.html", {"request": request, "players": players,"Starting_XI":starting_XI})
 
 

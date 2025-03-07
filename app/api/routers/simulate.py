@@ -3,12 +3,13 @@ from fastapi.templating import Jinja2Templates
 from app.db.database import engine, SessionLocal
 from sqlalchemy.orm import Session
 from typing import Annotated
-from app.models import Players,Teams,Saves,Matches,MatchEvents,LeagueTable
+from app.models import Players,Teams,Saves,Matches,MatchEvents,LeagueTable,Transfers
 from app.services import update_date
 import pandas as pd
 import tensorflow as tf
 import numpy as np
 from sklearn.preprocessing import StandardScaler
+import copy
 
 model  = tf.keras.models.load_model("predictor.keras")
 
@@ -61,7 +62,7 @@ async def simulate_page(save_id: int,request: Request,db: db_dependency):
 async def simulate_match(request: Request,db: db_dependency,match_id: int,save_id: int):
     startingxi = await request.json()
     match = db.query(Matches).filter(Matches.id == match_id).first()
-
+    transfers = db.query(Transfers).filter(Transfers.Save == save_id).all()
 
     starting_players = startingxi['GK'] + startingxi['DEF'] + startingxi['MID'] + startingxi['ATT']
 
@@ -75,6 +76,24 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
 
     home_players = db.query(Players).filter(Players.team == home_team).all()
     away_players = db.query(Players).filter(Players.team == away_team).all()
+
+    for transfer in transfers:
+        if transfer.To == home_team:
+            player = db.query(Players).filter(Players.id == transfer.Player).first()
+            if player:
+                player_copy = copy.deepcopy(player)
+                player_copy.team = home_team
+                home_players.append(player_copy)
+        if transfer.To == away_team:
+            player = db.query(Players).filter(Players.id == transfer.Player).first()
+            if player:
+                player_copy = copy.deepcopy(player)
+                player_copy.team = away_team
+                away_players.append(player_copy)
+        if transfer.From == home_team:
+            home_players = [i for i in home_players if i.id != transfer.Player]
+        if transfer.From == away_team:
+            away_players = [i for i in away_players if i.id != transfer.Player]
 
 
     player_list = []
@@ -363,11 +382,30 @@ async def simulate_match(request: Request,db: db_dependency,match_id: int,save_i
 @router.post("/simulate/simulateothermatch/{save_id}/{match_id}")
 async def simulate_other_match(request:Request,db: db_dependency,match_id: int,save_id: int):
     match = db.query(Matches).filter(Matches.id == match_id).first()
+    transfers = db.query(Transfers).filter(Transfers.Save == save_id).all()
     home_team = match.HomeTeam
     away_team = match.AwayTeam
 
     home_players = db.query(Players).filter(Players.team == home_team).all()
     away_players = db.query(Players).filter(Players.team == away_team).all()
+
+    for transfer in transfers:
+        if transfer.To == home_team:
+            player = db.query(Players).filter(Players.id == transfer.Player).first()
+            if player:
+                player_copy = copy.deepcopy(player)
+                player_copy.team = home_team
+                home_players.append(player_copy)
+        if transfer.To == away_team:
+            player = db.query(Players).filter(Players.id == transfer.Player).first()
+            if player:
+                player_copy = copy.deepcopy(player)
+                player_copy.team = away_team
+                away_players.append(player_copy)
+        if transfer.From == home_team:
+            home_players = [i for i in home_players if i.id != transfer.Player]
+        if transfer.From == away_team:
+            away_players = [i for i in away_players if i.id != transfer.Player]
 
     player_list = []
     for player in home_players:

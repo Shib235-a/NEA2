@@ -1,6 +1,15 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const pathParts = window.location.pathname.split("/");
     const saveId = pathParts.length > 2 ? pathParts[2] : null; 
+
+    const returnbtn = document.getElementById("return-btn");
+    if (returnbtn) {
+        returnbtn.addEventListener("click", () => {
+            window.location.href = `/game/${saveId}`;
+        });
+    }
+
+
     response = await fetch(`/gettable/${saveId}`, { method: "GET" });
     let table = await response.json();
     let league_table = table.league_table;

@@ -10,11 +10,11 @@ def create_player(db: Session, player: PlayersBase):
     return db_player
 
 def get_player(db: Session, player_id:int):
-    return db.query(Players).filter(Players.player_id == player_id).first()
+    return db.query(Players).filter(Players.id == player_id).first()
 
 def delete_player(db: Session, player_id:int):
     try:
-        db.query(Players).filter(Players.player_id == player_id).delete()
+        db.query(Players).filter(Players.id == player_id).delete()
         db.commit()
     except Exception as e:
         print("Player not deleted because of Error: ", e)

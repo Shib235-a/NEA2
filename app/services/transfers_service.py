@@ -10,11 +10,11 @@ def create_transfer(db: Session, transfer: TransfersBase):
     return db_transfer
 
 def get_transfers(db: Session, transfer_id:int):
-    return db.query(Transfers).filter(Transfers.transfer_id == transfer_id).first()
+    return db.query(Transfers).filter(Transfers.id == transfer_id).first()
 
 def delete_transfers(db: Session, transfer_id:int):
     try:
-        db.query(Transfers).filter(Transfers.transfer_id == transfer_id).delete()
+        db.query(Transfers).filter(Transfers.id == transfer_id).delete()
         db.commit()
     except Exception as e:
         print("Error: ", e)

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from typing import Annotated
 from app.db.database import engine, SessionLocal,init_db
 from sqlalchemy.orm import Session
-from app.api.routers import players,teams,matches,saves,matchevents,leaguetable,transfers,game,teammanagement,simulate,viewtable
+from app.api.routers import players,teams,matches,saves,matchevents,leaguetable,transfers,game,teammanagement,simulate,viewtable,viewplayerstats,transferpage
 from fastapi.responses import HTMLResponse,RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
@@ -54,6 +54,8 @@ app.include_router(game.router)
 app.include_router(teammanagement.router)
 app.include_router(simulate.router)
 app.include_router(viewtable.router)
+app.include_router(viewplayerstats.router)
+app.include_router(transferpage.router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
