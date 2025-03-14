@@ -21,9 +21,6 @@ class Loader:
             self.match_df = None
             self.player_df = None
 
-    def __init__(self):
-        self.match_df = None
-        self.player_df = None
 
 
 
