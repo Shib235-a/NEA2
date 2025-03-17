@@ -1,83 +1,190 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <button id="return-btn">Return</button>
     <title>Manage Team</title>
     <style>
-        /* Flexbox container */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, p {
+            margin-bottom: 20px;
+        }
+
         .container {
             display: flex;
-            justify-content: space-between; /* Space between players and Starting XI */
-            align-items: flex-start;
-            gap: 20px; /* Space between sections */
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
         }
 
-        .players-section, .starting-xi-section {
-            width: 45%; /* Adjust width */
+        .formation-container {
+            display: grid;
+            grid-template-rows: repeat(4, auto);
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            width: 50%;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
         }
 
-        /* Optional: Style lists */
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            width: 120px;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .player-card button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: red;
+            border: none;
+            color: white;
+            padding: 3px 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .available-players {
+            margin-top: 30px;
+            width: 60%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
         ul {
             list-style-type: none;
             padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
         }
 
         li {
-            padding: 5px 0;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
         }
 
-        /* Optional: Add a border to Starting XI */
-        .starting-xi-section {
-            border-left: 2px solid #ccc;
-            padding-left: 20px;
+        button {
+            background-color: #ff5733;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+
+        button:hover {
+            background-color: #e04b2a;
         }
     </style>
 </head>
 <body>
+
+    <button id="return-btn" onclick="window.history.back()">Return</button>
+
     <h1>Manage Team</h1>
-    <p>Here you can manage your team.</p>
+    <p>Set up your Starting XI in a 4-3-3 formation.</p>
 
     <div class="container">
-        <!-- Left Side: Players -->
-        <div class="players-section">
-            <h2>Players</h2>
-            <ul id="players">
-                {% for player in players %}
-                    <li>{{ player.name }} - {{ player.position }}</li>
+        <!-- Formation Layout -->
+        <div class="formation-container">
+            <!-- Attackers (3) - Now at the TOP -->
+            <div class="row">
+                {% for player_id in Starting_XI["ATT"] %}
+                    {% for player in players %}
+                        {% if player.id == player_id %}
+                            <div class="player-card">
+                                {{ player.name }} (ATT)
+                                <button onclick="removeFromXI('{{ player_id }}')">X</button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
                 {% endfor %}
-            </ul>
+            </div>
+
+            <!-- Midfielders (3) -->
+            <div class="row">
+                {% for player_id in Starting_XI["MID"] %}
+                    {% for player in players %}
+                        {% if player.id == player_id %}
+                            <div class="player-card">
+                                {{ player.name }} (MID)
+                                <button onclick="removeFromXI('{{ player_id }}')">X</button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            <!-- Defenders (4) -->
+            <div class="row">
+                {% for player_id in Starting_XI["DEF"] %}
+                    {% for player in players %}
+                        {% if player.id == player_id %}
+                            <div class="player-card">
+                                {{ player.name }} (DEF)
+                                <button onclick="removeFromXI('{{ player_id }}')">X</button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            <!-- Goalkeeper (1) - Now at the BOTTOM -->
+            <div class="row">
+                {% if Starting_XI["GK"] %}
+                    {% for player_id in Starting_XI["GK"] %}
+                        {% for player in players %}
+                            {% if player.id == player_id %}
+                                <div class="player-card">
+                                    {{ player.name }} (GK)
+                                    <button onclick="removeFromXI('{{ player_id }}')">X</button>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Available Players Section -->
+        <div class="available-players">
             <h2>Available Players</h2>
             <ul id="availablePlayers">
                 {% for player in players %}
                     {% if player.id not in Starting_XI["GK"] and player.id not in Starting_XI["DEF"] and player.id not in Starting_XI["MID"] and player.id not in Starting_XI["ATT"] %}
                         <li>
                             {{ player.name }} - {{ player.position }}
-                            <button id = "addtoXI-btn" onclick="addToXI('{{ player.id }}')">Add to XI</button>
+                            <button onclick="addToXI('{{ player.id }}')">Add to XI</button>
                         </li>
                     {% endif %}
                 {% endfor %}
-    </ul>
-        </div>
-
-        <!-- Right Side: Starting XI -->
-        <div class="starting-xi-section">
-            <h2>Starting XI (Limit: 11 players)</h2>
-            <ul id="startingXI">
-            {% for pos_group, startingplayers in Starting_XI.items() %}
-                <h3>{{ pos_group }}</h3>
-                {% for player_id in startingplayers %}
-                    {% for player in players %}
-                        {% if player.id == player_id %}
-                            <li id="player-{{ player_id }}">
-                                <span id="player-name-{{ player_id }}">{{ player.name }}</span>
-                                <button onclick="removeFromXI('{{ player_id }}')">Remove</button>
-                            </li>
-                        {% endif %}
-                    {% endfor %}
-                {% endfor %}
-            {% endfor %}
-    </ul>
-
+            </ul>
         </div>
     </div>
 

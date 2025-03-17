@@ -4,13 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transfers Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            color: white;
+            text-align: center;
+        }
+
+        h1, h2 {
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        td {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        form {
+            margin: 20px auto;
+            width: 60%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin-top: 10px;
+            border: none;
+            background: #FF5733;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #E74C3C;
+        }
+
+        #return-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #FF5733;
+            color: white;
+        }
+
+        #return-btn:hover {
+            background: #E74C3C;
+        }
+    </style>
 </head>
 <body>
     <button id="return-btn">Return</button>
     <h1>Transfers Page</h1>
 
     <h2>Transfers Made</h2>
-    <table border="1">
+    <table>
         <tr>
             <th>Player Name</th>
             <th>From Team</th>
@@ -29,22 +109,22 @@
     <form method="get">
         <input type="hidden" name="save_id" value="{{ save_id }}">
         <label for="name">Name:</label>
-        <input type="text" id="name" name="name">
+        <input type="text" id="name" name="name" placeholder="Enter player name">
         
         <label for="team">Team:</label>
-        <input type="text" id="team" name="team">
+        <input type="text" id="team" name="team" placeholder="Enter team name">
         
         <label for="nationality">Nationality:</label>
-        <input type="text" id="nationality" name="nationality">
+        <input type="text" id="nationality" name="nationality" placeholder="Enter nationality">
 
         <label for="position">Position:</label>
-        <input type="text" id="position" name="position">
+        <input type="text" id="position" name="position" placeholder="Enter position">
         
         <button type="submit">Search</button>
     </form>
 
     <h2>Available Players</h2>
-    <table border="1">
+    <table>
         <tr>
             <th>Player Name</th>
             <th>Team</th>
@@ -60,10 +140,11 @@
             <td>{{ player.nationality }}</td>
             <td>{{ player.position }}</td>
             <td>{{ player.overall }}</td>
-            <td><button id = "make-transfer-btn" onclick="makeTransfer('{{ player.id }}')">Transfer</button></td>
+            <td><button onclick="makeTransfer('{{ player.id }}')">Transfer</button></td>
         </tr>
         {% endfor %}
     </table>
+
     <script src="{{ url_for('static', path='/js/transfers.js') }}"></script>
 </body>
 </html>

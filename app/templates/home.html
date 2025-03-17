@@ -1,68 +1,112 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
     <title>Premier League Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            width: 50%;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            background-color: #ff5733;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #e04b2a;
+        }
+
+        select {
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        #saves button {
+            display: block;
+            margin: 10px auto;
+        }
+
+    </style>
     <script>
         function startGame(saveId) {
-        window.location.href = `/game/${saveId}`;
+            window.location.href = `/game/${saveId}`;
         }
 
         async function loadSaves() {
-            let response = await fetch("api/routers/saves/get_saves",{method: "GET"});
+            let response = await fetch("api/routers/saves/get_saves", { method: "GET" });
             let saves = await response.json();
             let savesContainer = document.getElementById("saves");
             let teamResponse = await fetch("api/routers/teams/get_teams", { method: "GET" });
             let teams = await teamResponse.json();
-            // Map the Team ID to Team Name
+
             let teamMap = new Map();
             teams.forEach(team => {
-                teamMap.set(team.id, team.name);  // Map Team ID to Team Name
+                teamMap.set(team.id, team.name);
             });
-            console.log(teamMap);
 
-            if (saves.length === 0) {
-                savesContainer.innerHTML = "<p>No saves found. Create a new save below.</p>";
-            } else {
-                savesContainer.innerHTML = "<h3>Previous Saves</h3>";
-                saves.forEach(save => {
-                    let deletebtn = document.createElement("button");
-                    deletebtn.innerText = `Delete Save ${save.id}`;
-                    let btn = document.createElement("button");
-                    let teamName = teamMap.get(save.Team) || "Unknown";
-                    btn.innerText = `Load Save ${save.id}  (Team: ${teamName})`;
-                    btn.onclick = () => startGame(save.id);
-                    deletebtn.onclick = async () => {
-                        let response = await fetch(`/api/routers/saves/${save.id}`, { method: "DELETE" });
-                        if (response.ok) {
-                            loadSaves();
-                        } else {
-                            alert("Error deleting save.");
-                        }
-                    };
-                    savesContainer.appendChild(btn);
-                    savesContainer.appendChild(deletebtn);
-                    savesContainer.appendChild(document.createElement("br"));
+            savesContainer.innerHTML = saves.length === 0 
+                ? "<p>No saves found. Create a new save below.</p>" 
+                : "<h3>Previous Saves</h3>";
 
-                });
-            }
+            saves.forEach(save => {
+                let deletebtn = document.createElement("button");
+                deletebtn.innerText = `Delete Save ${save.id}`;
+                let btn = document.createElement("button");
+                let teamName = teamMap.get(save.Team) || "Unknown";
+                btn.innerText = `Load Save ${save.id} (Team: ${teamName})`;
+                btn.onclick = () => startGame(save.id);
+
+                deletebtn.onclick = async () => {
+                    let response = await fetch(`/api/routers/saves/${save.id}`, { method: "DELETE" });
+                    if (response.ok) {
+                        loadSaves();
+                    } else {
+                        alert("Error deleting save.");
+                    }
+                };
+
+                savesContainer.appendChild(btn);
+                savesContainer.appendChild(deletebtn);
+                savesContainer.appendChild(document.createElement("br"));
+            });
         }
 
         async function loadTeams() {
-            let response = await fetch("api/routers/teams/get_teams",{method: "GET"});
+            let response = await fetch("api/routers/teams/get_teams", { method: "GET" });
             let teams = await response.json();
             let teamSelect = document.getElementById("teamSelect");
-            let count = 0;
-            teamSelect.innerHTML = '<option value="">Select a team</option>'; // Reset dropdown
-            teams.forEach(team => {
-                if (count < 20){
-                    let option = document.createElement("option");
+            teamSelect.innerHTML = '<option value="">Select a team</option>';
+            teams.slice(0, 20).forEach(team => {
+                let option = document.createElement("option");
                 option.value = team.id;
                 option.innerText = team.name;
                 teamSelect.appendChild(option);
-                count++;
-                }
-                
             });
         }
 
@@ -73,37 +117,23 @@
                 return;
             }
 
-            let now = new Date().toISOString(); // Generate current timestamp
+            let now = new Date().toISOString();
 
             let response = await fetch("/api/routers/saves", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                     
-                    Created: now,         
-                    Updated: "2024-08-15",  
-                    Team: parseInt(teamId),          
-                })
+                body: JSON.stringify({ Created: now, Updated: "2024-08-15", Team: parseInt(teamId) })
             });
-
 
             if (!response.ok) {
                 alert("Error creating save.");
                 return;
             }
 
-            
-            let save;
-            try {
-                save = await response.json();
-            } catch (e) {
-                alert("Error parsing response.");
-                return;
-            }
-            console.log(save);
+            let save = await response.json();
 
             for (let i = 0; i < 20; i++) {
-                let response = await fetch("/api/routers/leaguetable",{
+                await fetch("/api/routers/leaguetable", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -116,11 +146,12 @@
                         GoalsFor: 0,
                         GoalsAgainst: 0,
                         GoalDifference: 0,
-                        Points: 0})
-                })
+                        Points: 0
+                    })
+                });
             }
 
-            if (save&&save.id) {
+            if (save && save.id) {
                 startGame(save.id);
             } else {
                 alert("Error: Save ID not received.");
@@ -136,11 +167,12 @@
 <body>
     <h1>Premier League Simulator</h1>
     
-    <div id="saves"></div>
+    <div class="container" id="saves"></div>
     
-    <h3>Create New Save</h3>
-    <select id="teamSelect"></select>
-    <button onclick="createSave()">Create Save</button>
-
+    <div class="container">
+        <h3>Create New Save</h3>
+        <select id="teamSelect"></select>
+        <button onclick="createSave()">Create Save</button>
+    </div>
 </body>
 </html>

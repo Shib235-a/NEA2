@@ -1,102 +1,81 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    const pathparts = window.location.pathname.split("/");
-    const saveId = pathparts.length > 2 ? pathparts[2] : null;
+    const pathParts = window.location.pathname.split("/");
+    const saveId = pathParts.length > 2 ? pathParts[2] : null;
 
-
-    const returnbtn = document.getElementById("return-btn");
-    if (returnbtn) {
-        returnbtn.addEventListener("click", () => {
+    const returnBtn = document.getElementById("return-btn");
+    if (returnBtn) {
+        returnBtn.addEventListener("click", () => {
             window.location.href = `/game/${saveId}`;
         });
     }
 
+    try {
+        let response = await fetch(`/getplayerstats/${saveId}`, { method: "GET" });
+        let playerStats = await response.json();
 
-    response = await fetch(`/getplayerstats/${saveId}`, { method: "GET" });
-    let player_stats = await response.json();
+        let playerGoals = playerStats.player_goals;
+        let playerAssists = playerStats.player_assists;
 
-    let player_goals = player_stats.player_goals;
-    let player_assists = player_stats.player_assists;
+        if (!Array.isArray(playerGoals) || !Array.isArray(playerAssists)) {
+            console.error("Error: Player stats data is not in array format.", playerStats);
+            return;
+        }
 
-    console.log(player_assists)
+        // Sort player stats
+        playerGoals.sort((a, b) => b.goals - a.goals);
+        playerAssists.sort((a, b) => b.assists - a.assists);
 
-    player_goals_sorted = player_goals.sort((a, b) => {
-        return b.goals - a.goals;
-    });
+        // Create Goals Table
+        const goalsTable = createTable("Top Scorers", ["Player", "Goals"], playerGoals.slice(0, 10), "goals");
 
-    player_assists_sorted = player_assists.sort((a, b) => {
-        return b.assists - a.assists;
-    });
+        // Create Assists Table
+        const assistsTable = createTable("Top Assist Providers", ["Player", "Assists"], playerAssists.slice(0, 10), "assists");
 
-    console.log(player_assists_sorted);
+        // Append tables to containers
+        document.getElementById("goals-container").appendChild(goalsTable);
+        document.getElementById("assists-container").appendChild(assistsTable);
 
-    const goals_table = document.createElement("table");
+    } catch (error) {
+        console.error("Error loading player stats:", error);
+    }
+});
+
+// Function to create a styled table
+function createTable(title, headers, data, statType) {
+    const tableWrapper = document.createElement("div");
+    tableWrapper.className = "table-wrapper";
+
+    const tableTitle = document.createElement("h2");
+    tableTitle.textContent = title;
+    tableWrapper.appendChild(tableTitle);
+
+    const table = document.createElement("table");
+
+    // Create header row
     const headerRow = document.createElement("tr");
-    const headers = ["Player", "Goals"];
     headers.forEach(headerText => {
         const header = document.createElement("th");
         header.textContent = headerText;
         headerRow.appendChild(header);
     });
+    table.appendChild(headerRow);
 
-    goals_table.appendChild(headerRow);
+    // Create data rows
+    data.forEach(async (player) => {
+        let response = await fetch(`/api/routers/players/${player.player}`, { method: "GET" });
+        let result = await response.json();
+        let playerName = result.name || "Unknown";
 
-    goal_count = 0;
-    player_goals.forEach(async (player, index) => {
-        if (goal_count >= 10) {
-            return;
-        }
-        goal_count++;
-        response2 = await fetch(`/api/routers/players/${player.player}`, { method: "GET" });
-        let result = await response2.json();
-        let player_name = result.name;
         const row = document.createElement("tr");
-        const cells = [player_name, player.goals];
+        const cells = [playerName, player[statType]];
         cells.forEach(cellText => {
             const cell = document.createElement("td");
             cell.textContent = cellText;
             row.appendChild(cell);
         });
-        goals_table.appendChild(row);
+        table.appendChild(row);
     });
 
-    const container = document.getElementById("goals-container");
-
-    container.appendChild(goals_table);
-
-    const assists_table = document.createElement("table");
-
-    const headerRow2 = document.createElement("tr");
-    const headers2 = ["Player", "Assists"];
-    headers2.forEach(headerText => {
-        const header = document.createElement("th");
-        header.textContent = headerText;
-        headerRow2.appendChild(header);
-    });
-    
-    assists_table.appendChild(headerRow2);
-
-    assist_count = 0;
-    player_assists.forEach(async (player, index) => {
-        if (assist_count >= 10) {
-            return;
-        }
-        assist_count++;
-        response2 = await fetch("/api/routers/players/" + player.player, { method: "GET" });
-        let result = await response2.json();
-        let player_name = result.name;
-        const row = document.createElement("tr");
-        const cells = [player_name, player.assists];
-        cells.forEach(cellText => {
-            const cell = document.createElement("td");
-            cell.textContent = cellText;
-            row.appendChild(cell);
-        });
-        assists_table.appendChild(row);
-    });
-
-    const container2 = document.getElementById("assists-container");
-
-    container2.appendChild(assists_table);
-
-
-});
+    tableWrapper.appendChild(table);
+    return tableWrapper;
+}

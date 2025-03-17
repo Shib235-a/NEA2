@@ -3,47 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>League Table</title>
+    <title>Premier League Table</title>
     <button id="return-btn">Return</button>
     <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            font-size: 18px;
-            text-align: left;
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            color: white;
+            text-align: center;
+            padding: 20px;
         }
+        
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
         th, td {
             padding: 12px;
-            border: 1px solid #ddd;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
         }
+        
         th {
-            background-color: #f2f2f2;
+            background-color: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
         }
+
         tr:nth-child(even) {
-            background-color: #f9f9f9;
+            background-color: rgba(255, 255, 255, 0.1);
         }
+
         tr:hover {
-            background-color: #f1f1f1;
-        }
-        .first-row {
-            background-color: green;
+            background-color: rgba(255, 255, 255, 0.3);
         }
 
-        .second-third-fourth-row {
-            background-color: blue;
+        #return-btn {
+            background-color: #ff5733;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-bottom: 20px;
         }
 
-        .fifth-sixth-row {
-            background-color: orange;
-        }
-
-        .last-three-rows {
-            background-color: red;
+        #return-btn:hover {
+            background-color: #ff2e00;
         }
     </style>
 </head>
 <body>
+    <h1>Premier League Table</h1>
     <div id="table-container"></div>
     <script src="{{ url_for('static', path='/js/viewtable.js') }}"></script>
 </body>
