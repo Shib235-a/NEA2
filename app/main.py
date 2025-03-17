@@ -29,6 +29,9 @@ def get_db():
     finally:
         db.close()
 
+db_dependency = Annotated[Session,Depends(get_db)]
+
+
 app = FastAPI(title="Premier League Simulator",
     description="Simulate a Premier League season with teams, matches, and standings.") 
 
@@ -57,6 +60,8 @@ app.include_router(viewtable.router)
 app.include_router(viewplayerstats.router)
 app.include_router(transferpage.router)
 
+
+
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
@@ -67,11 +72,8 @@ templates = Jinja2Templates(directory="app/templates")
 logging.basicConfig(level=logging.DEBUG)
 
 @app.get("/")
-def home(request:Request):
-    try:
-        return templates.TemplateResponse("home.html", {"request": request})
-    except Exception as e:
-        logging.error(f"Error: {e}")
-        return {"error": str(e)}
+def home(request: Request):
+    return templates.TemplateResponse("home.html",{"request":request})
+    
     
 

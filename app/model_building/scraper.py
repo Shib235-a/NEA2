@@ -44,77 +44,77 @@ class DataScraper(WebScraper):
             "Norwich City":25
         }
 
-        def load_data(self):
-            page = self.get_page(self.base_url)
-            soup = self.get_soup(page)
-            matches_table = soup.find('table')  # Table ID might change, inspect page source
+    def load_data(self):
+        page = self.get_page(self.base_url)
+        soup = self.get_soup(page)
+        matches_table = soup.find('table')  # Table ID might change, inspect page source
 
-            if matches_table:
-                for row in matches_table.find_all('tr')[1:]:
-                    cols = row.find_all('td')
+        if matches_table:
+            for row in matches_table.find_all('tr')[1:]:
+                cols = row.find_all('td')
 
-                    if len(cols) > 0:
-                        home_team = cols[3].text.strip()
-                        away_team = cols[7].text.strip()
-                        score_cell = cols[5].find('a')
+                if len(cols) > 0:
+                    home_team = cols[3].text.strip()
+                    away_team = cols[7].text.strip()
+                    score_cell = cols[5].find('a')
 
-                        if score_cell:
-                            score = score_cell.text.strip()
-                            match_link = "https://fbref.com" + score_cell['href']
-                            match_id = match_link.split("/")[-1]  # Unique match identifier
+                    if score_cell:
+                        score = score_cell.text.strip()
+                        match_link = "https://fbref.com" + score_cell['href']
+                        match_id = match_link.split("/")[-1]  # Unique match identifier
 
-                            self.matches_list.append((match_id, home_team, away_team, score, match_link))
+                        self.matches_list.append((match_id, home_team, away_team, score, match_link))
             
-            for match_id, home_team, away_team, score, match_link in self.matches_list:
-                print(f"Scraping match: {home_team} vs {away_team} ({match_link})")
-                headers = {'User-Agent': random.choice(self.user_agents)}
-                match_page = self.get_page(match_link)
-                match_soup = self.get_soup(match_page)
+        for match_id, home_team, away_team, score, match_link in self.matches_list:
+            print(f"Scraping match: {home_team} vs {away_team} ({match_link})")
+            headers = {'User-Agent': random.choice(self.user_agents)}
+            match_page = self.get_page(match_link)
+            match_soup = self.get_soup(match_page)
 
                 # Get lineups
-                divs = match_soup.select("div.table_container.tabbed.current")[:2]
-                lineups = [div.find("table") for div in divs]
-                count = 0
+            divs = match_soup.select("div.table_container.tabbed.current")[:2]
+            lineups = [div.find("table") for div in divs]
+            count = 0
 
-                for lineup in lineups:  # First two tables (Home & Away teams)
-                    team_name = lineup.find('caption').text.strip().removesuffix(' Player Stats Table')
-                    players = lineup.find_all('tr')[2:]  # Skip header row
+            for lineup in lineups:  # First two tables (Home & Away teams)
+                team_name = lineup.find('caption').text.strip().removesuffix(' Player Stats Table')
+                players = lineup.find_all('tr')[2:]  # Skip header row
 
-                    starters = match_soup.find_all("table")[count]
-                    player_rows  = starters.find_all("tr")
-                    starting_lineup = []
-                    bench = []
-                    starts= True
-                    for player in player_rows[1:]:
-                        try:
-                            if starts:
-                                starting_lineup.append(player.find("a").text)
-                            else:
-                                bench.append(player.find("a").text)
-                        except:
-                            starts = False
+                starters = match_soup.find_all("table")[count]
+                player_rows  = starters.find_all("tr")
+                starting_lineup = []
+                bench = []
+                starts= True
+                for player in player_rows[1:]:
+                    try:
+                        if starts:
+                            starting_lineup.append(player.find("a").text)
+                        else:
+                            bench.append(player.find("a").text)
+                    except:
+                        starts = False
 
-                    count += 1
-                    for player_row in players:
-                        if player_row.find('a') is None:
-                            break
-                        cols = player_row.find_all('td')
-                        if len(cols) > 0:
-                            player_name = player_row.find('a').text.strip()
-                            goals = cols[5].text.strip()
-                            assists = cols[6].text.strip()
-                            red_card = cols[12].text.strip()
-                            starting = player_name in starting_lineup
-                            print((player_name,goals,assists,red_card,starting))
-                            self.players_list.append((match_id, team_name, player_name, goals, assists, red_card,starting))
+                count += 1
+                for player_row in players:
+                    if player_row.find('a') is None:
+                        break
+                    cols = player_row.find_all('td')
+                    if len(cols) > 0:
+                        player_name = player_row.find('a').text.strip()
+                        goals = cols[5].text.strip()
+                        assists = cols[6].text.strip()
+                        red_card = cols[12].text.strip()
+                        starting = player_name in starting_lineup
+                        print((player_name,goals,assists,red_card,starting))
+                        self.players_list.append((match_id, team_name, player_name, goals, assists, red_card,starting))
 
-                time.sleep(4)  # Avoid being blocked
+            time.sleep(4)  # Avoid being blocked
             
-            match_df = pd.DataFrame(self.matches_list, columns=self.match_titles)
-            player_df = pd.DataFrame(self.players_list, columns=self.player_titles)
+        match_df = pd.DataFrame(self.matches_list, columns=self.match_titles)
+        player_df = pd.DataFrame(self.players_list, columns=self.player_titles)
 
-            self.to_csv(match_df, f'matches{self.table_name}')
-            self.to_csv(player_df, f'players{self.table_name}')
+        self.to_csv(match_df, f'matches{self.table_name}')
+        self.to_csv(player_df, f'players{self.table_name}')
 
 
 urls = {

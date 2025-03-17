@@ -75,3 +75,37 @@ button:hover {
     from { transform: scale(1); opacity: 0.8; }
     to { transform: scale(1.1); opacity: 1; }
 }
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    text-align: center;
+}
+
+form {
+    margin-top: 50px;
+}
+
+label {
+    font-size: 1.2em;
+}
+
+input {
+    margin: 10px 0;
+    padding: 10px;
+    width: 200px;
+    font-size: 1em;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 1em;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #45a049;
+}
