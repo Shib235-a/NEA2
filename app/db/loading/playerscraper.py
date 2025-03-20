@@ -171,12 +171,12 @@ class PlayerScraper(WebScraper):
                 count+=1
 
 
-            stats_df = pd.DataFrame(data=self.stats_rows,columns=self.table_titles)
+            self.df = pd.DataFrame(data=self.stats_rows,columns=self.table_titles)
 
-            stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : x[3:5])
-            stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : int(x))
+            self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : x[3:5])
+            self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = stats_df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : int(x))
 
-            stats_df['name'] = stats_df['name'].map(self.fix_player_name)
+            self.df['name'] = stats_df['name'].map(self.fix_player_name)
 
-            self.to_sql(stats_df,self.table_name)
+            self.to_sql(self.table_name)
 
