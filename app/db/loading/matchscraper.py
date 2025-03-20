@@ -59,13 +59,13 @@ class MatchScraper(WebScraper):
                 individual_rows = []
                 id += 1
         
-        match_df = pd.DataFrame(columns = self.titles,data=self.match_rows)
+        self.df = pd.DataFrame(columns = self.titles,data=self.match_rows)
 
-        match_df['HomeTeam'] = match_df['HomeTeam'].map(self.teamidmaps)
-        match_df['AwayTeam'] = match_df['AwayTeam'].map(self.teamidmaps)
+        self.df['HomeTeam'] = match_df['HomeTeam'].map(self.teamidmaps)
+        self.df['AwayTeam'] = match_df['AwayTeam'].map(self.teamidmaps)
 
     
-        self.to_sql(match_df,self.table_name)
+        self.to_sql(self.table_name)
     
 
 
