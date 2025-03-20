@@ -5,7 +5,7 @@ import numpy as np
 from app.db.database import engine
 
 class WebScraper:
-    def __init__(self,base_url,table_name,df=None):
+    def __init__(self,base_url,table_name):
         self.user_agents = [
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36'
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36'
@@ -21,7 +21,7 @@ class WebScraper:
         ]
         self.base_url = base_url
         self.table_name = table_name
-        self.df = df
+        self.df = None
 
     def get_page(self,url):
         headers = {'User-Agent': np.random.choice(self.user_agents)}
@@ -32,9 +32,9 @@ class WebScraper:
         soup = bs(page.text,'html.parser')
         return soup
     
-    def to_sql(self,df,table_name):
-        df.to_sql(table_name,con=engine,if_exists='append',index=False)
+    def to_sql(self,table_name):
+        self.df.to_sql(table_name,con=engine,if_exists='append',index=False)
 
-    def to_csv(self,df,table_name):
-        df.to_csv(f"{table_name}.csv",index=False)
+    def to_csv(self,table_name):
+        self.df.to_csv(f"{table_name}.csv",index=False)
     
