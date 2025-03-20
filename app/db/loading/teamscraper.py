@@ -40,8 +40,8 @@ class TeamScraper(WebScraper):
                     id +=1
             time.sleep(3)
         
-        team_df = pd.DataFrame(self.rows,columns=self.titles)
+        self.df = pd.DataFrame(self.rows,columns=self.titles)
 
-        self.to_sql(team_df,self.table_name)
+        self.to_sql(self.table_name)
 
 
