@@ -9,10 +9,10 @@ class MatchScraper(WebScraper):
 
     def __init__(self,base_url,table_name):
         super().__init__(base_url,table_name)
-        self.titles = ['id','HomeTeam','AwayTeam','Date']
-        self.match_rows = []
-        self.table_name = 'matches'
-        self.teamidmaps = {
+        self.__titles = ['id','HomeTeam','AwayTeam','Date']
+        self.__match_rows = []
+        self.__table_name = 'matches'
+        self.__teamidmaps = {
             'Bournemouth':0,
             'Arsenal':1,
             'Aston Villa':2,
@@ -39,7 +39,7 @@ class MatchScraper(WebScraper):
         individual_rows = []
         id = 0
 
-        page = self.get_page(self.base_url)
+        page = self.get_page(self.__base_url)
         soup = self.get_soup(page)
 
         table = soup.find("table")
@@ -55,17 +55,17 @@ class MatchScraper(WebScraper):
                 individual_rows.pop(0)
                 individual_rows.append(t)
                 individual_rows = [id] + individual_rows
-                self.match_rows.append(individual_rows)
+                self.__match_rows.append(individual_rows)
                 individual_rows = []
                 id += 1
         
-        self.df = pd.DataFrame(columns = self.titles,data=self.match_rows)
+        self.__df = pd.DataFrame(columns = self.__titles,data=self.__match_rows)
 
-        self.df['HomeTeam'] = self.df['HomeTeam'].map(self.teamidmaps)
-        self.df['AwayTeam'] = self.df['AwayTeam'].map(self.teamidmaps)
+        self.__df['HomeTeam'] = self.__df['HomeTeam'].map(self.__teamidmaps)
+        self.__df['AwayTeam'] = self.__df['AwayTeam'].map(self.__teamidmaps)
 
     
-        self.to_sql(self.table_name)
+        self.to_sql(self.__table_name)
     
 
 

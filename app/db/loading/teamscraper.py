@@ -11,9 +11,9 @@ class TeamScraper(WebScraper):
 
     def __init__(self,base_url,table_name):
         super().__init__(base_url,table_name)
-        self.titles = ['id','name','league','code']
-        self.rows = []
-        self.urls = {
+        self.__titles = ['id','name','league','code']
+        self.__rows = []
+        self.__urls = {
             'ENG/England-Football-Clubs' : 'Premier League',
             'FRA/France-Football-Clubs' : 'Ligue 1',
             'ESP/Spain-Football-Clubs' : 'La Liga',
@@ -25,23 +25,23 @@ class TeamScraper(WebScraper):
     def load_teams(self):
         id = 0
         for j in range(6):
-            headers = {'User-Agent': random.choice(self.user_agents)}
-            url_to_load = self.base_url + [*self.urls][j]
+            headers = {'User-Agent': random.choice(self.__user_agents)}
+            url_to_load = self.__base_url + [*self.__urls][j]
             page = self.get_page(url_to_load)
             soup = self.get_soup(page)
             table = soup.find("table")
             teams = table.find_all("th")[8:]
             leagues = table.find_all('td')
             for i in range(1,len(leagues),7):
-                if leagues[i].text == self.urls[[*self.urls][j]] and i % 7 == 1 and leagues[i-1].text == 'M':
+                if leagues[i].text == self.__urls[[*self.__urls][j]] and i % 7 == 1 and leagues[i-1].text == 'M':
                     team_name = teams[i//7].text
                     team_code = str(teams[i//7]).split("/")[3]
-                    self.rows.append([id,team_name,leagues[i].text,team_code])
+                    self.__rows.append([id,team_name,leagues[i].text,team_code])
                     id +=1
             time.sleep(3)
         
-        self.df = pd.DataFrame(self.rows,columns=self.titles)
+        self.__df = pd.DataFrame(self.rows,columns=self.__titles)
 
-        self.to_sql(self.table_name)
+        self.to_sql(self.__table_name)
 
 

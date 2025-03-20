@@ -11,11 +11,11 @@ class DataScraper(WebScraper):
 
     def __init__(self,base_url,table_name):
         super().__init__(base_url,table_name)
-        self.match_titles = ['match_id','home_team','away_team','score','match_link']
-        self.player_titles = ['match_id','team_name','player_name','goals','assists','red_cards','starts']
-        self.matches_list = []
-        self.players_list = []
-        self.teamidmaps = {
+        self.__match_titles = ['match_id','home_team','away_team','score','match_link']
+        self.__player_titles = ['match_id','team_name','player_name','goals','assists','red_cards','starts']
+        self.__matches_list = []
+        self.__players_list = []
+        self.__teamidmaps = {
             'Bournemouth':0,
             'Arsenal':1,
             'Aston Villa':2,
@@ -45,7 +45,7 @@ class DataScraper(WebScraper):
         }
 
     def load_data(self):
-        page = self.get_page(self.base_url)
+        page = self.get_page(self.__base_url)
         soup = self.get_soup(page)
         matches_table = soup.find('table')  # Table ID might change, inspect page source
 
@@ -63,11 +63,11 @@ class DataScraper(WebScraper):
                         match_link = "https://fbref.com" + score_cell['href']
                         match_id = match_link.split("/")[-1]  # Unique match identifier
 
-                        self.matches_list.append((match_id, home_team, away_team, score, match_link))
+                        self.__matches_list.append((match_id, home_team, away_team, score, match_link))
             
-        for match_id, home_team, away_team, score, match_link in self.matches_list:
+        for match_id, home_team, away_team, score, match_link in self.__matches_list:
             print(f"Scraping match: {home_team} vs {away_team} ({match_link})")
-            headers = {'User-Agent': random.choice(self.user_agents)}
+            headers = {'User-Agent': random.choice(self.__user_agents)}
             match_page = self.get_page(match_link)
             match_soup = self.get_soup(match_page)
 
@@ -106,15 +106,15 @@ class DataScraper(WebScraper):
                         red_card = cols[12].text.strip()
                         starting = player_name in starting_lineup
                         print((player_name,goals,assists,red_card,starting))
-                        self.players_list.append((match_id, team_name, player_name, goals, assists, red_card,starting))
+                        self.__players_list.append((match_id, team_name, player_name, goals, assists, red_card,starting))
 
             time.sleep(4)  # Avoid being blocked
             
-        match_df = pd.DataFrame(self.matches_list, columns=self.match_titles)
-        player_df = pd.DataFrame(self.players_list, columns=self.player_titles)
+        match_df = pd.DataFrame(self.__matches_list, columns=self.__match_titles)
+        player_df = pd.DataFrame(self.__players_list, columns=self.__player_titles)
 
-        self.to_csv(match_df, f'matches{self.table_name}')
-        self.to_csv(player_df, f'players{self.table_name}')
+        self.to_csv(match_df, f'matches{self.__table_name}')
+        self.to_csv(player_df, f'players{self.__table_name}')
 
 
 urls = {

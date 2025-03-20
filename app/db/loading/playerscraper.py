@@ -12,9 +12,9 @@ class PlayerScraper(WebScraper):
 
     def __init__(self,base_url,table_name):
         super().__init__(base_url,table_name)
-        self.table_titles = ['id','name', 'position', 'overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical', 'nationality', 'team']
-        self.stats_rows = []
-        self.teamidmap =  {
+        self.__table_titles = ['id','name', 'position', 'overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical', 'nationality', 'team']
+        self.__stats_rows = []
+        self.__teamidmap =  {
             'AFC Bournemouth':0,
             'Arsenal':1,
             'Aston Villa':2,
@@ -146,7 +146,7 @@ class PlayerScraper(WebScraper):
 
         for page_number in range(1,161):
             print(f'Loading in page {page_number}')
-            url = self.base_url + str(page_number)
+            url = self.__base_url + str(page_number)
             page = self.get_page(url)
             soup = self.get_soup(page)
             table = soup.find('table')
@@ -159,24 +159,24 @@ class PlayerScraper(WebScraper):
                 img_data = row.find_all('img')[2:]
                 team_data = re.split('<img alt=',str(img_data))[1:]
                 if count % 3 == 0:
-                    if str(' '.join(team_data[1].split(" ")[:-4])[1:-1]) in [*self.teamidmap]:
+                    if str(' '.join(team_data[1].split(" ")[:-4])[1:-1]) in [*self.__teamidmap]:
                         individual_row_data = individual_row_data[1:12]
                         individual_row_data.pop(1)
                         individual_row_data.pop(1)
                         individual_row_data.append(' '.join(team_data[0].split(" ")[:-5])[1:-1])
-                        individual_row_data.append(self.teamidmap[str(' '.join(team_data[1].split(" ")[:-4])[1:-1])])
+                        individual_row_data.append(self.__teamidmap[str(' '.join(team_data[1].split(" ")[:-4])[1:-1])])
                         individual_row_data = [id]+individual_row_data
-                        self.stats_rows.append(individual_row_data)
+                        self.__stats_rows.append(individual_row_data)
                         id+=1
                 count+=1
 
 
-            self.df = pd.DataFrame(data=self.stats_rows,columns=self.table_titles)
+            self.__df = pd.DataFrame(data=self.__stats_rows,columns=self.__table_titles)
 
-            self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : x[3:5])
-            self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = self.df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : int(x))
+            self.__df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = self.__df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : x[3:5])
+            self.__df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']] = self.__df[['overall', 'pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical']].map(lambda x : int(x))
 
-            self.df['name'] = self.df['name'].map(self.fix_player_name)
+            self.__df['name'] = self.__df['name'].map(self.fix_player_name)
 
-            self.to_sql(self.table_name)
+            self.to_sql(self.__table_name)
 
