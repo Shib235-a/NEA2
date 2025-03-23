@@ -1,0 +1,105 @@
+@startuml "UML Diagram"
+
+class WebScraper {
+    - __user_agents: String[]
+    - __base_url: String
+    - __table_name: String
+    - __df: Object
+
+    + WebScraper(base_url: String, table_name: String)
+    + get_page(url: String): Object
+    + get_soup(page: Object): Object
+    + to_sql(table_name: String): void
+    + to_csv(table_name: String): void
+}
+
+class MatchScraper {
+    - __titles: String[]
+    - __match_rows: Object[]
+    - __teamidmaps: Object
+    - __df: DataFrame
+    - __base_url: str
+    - __table_name: str
+
+
+    + load_matches(): void
+}
+
+WebScraper <|-- MatchScraper
+
+
+class TeamScraper {
+    -__titles: list
+    -__rows: list
+    -__urls: dict
+    - __df: DataFrame
+    - __base_url: str
+    - __table_name: str
+
+    +load_teams(): None
+    }
+
+WebScraper <|-- TeamScraper
+
+class PlayerScraper {
+    - __table_titles: List[str]
+    - __stats_rows: List[List[Any]]
+    - __teamidmap: Dict[str, int]
+    - __df: DataFrame
+    - __base_url: str
+    - __table_name: str
+
+    + fix_player_name(name: str): str
+    + load_players(): None
+}
+
+PlayerScraper --|> WebScraper
+
+class DataScraper {
+    - __match_titles: List[str]
+    - __player_titles: List[str]
+    - __matches_list: List[Tuple]
+    - __players_list: List[Tuple]
+    - __teamidmaps: Dict[str, int]
+
+    + __init__(base_url: str, table_name: str)
+    + load_data(): None
+}
+
+DataScraper --|> WebScraper
+
+class Loader {
+    - _instance: Loader
+    - _data_loaded: bool
+    - match_df: DataFrame
+    - player_df: DataFrame
+
+    + __new__(cls, *args, **kwargs): Loader
+    + __init__(): void
+    + load(): Tuple[DataFrame, DataFrame]
+}
+
+class PreProcessor {
+  +teamidmaps: dict
+  +get_team_stat_average(team_id: int, player_stats_df: DataFrame): dict
+  +process(match_2024_df: DataFrame,player_performances: DataFrame,player_stats_df: DataFrame,team_df: DataFrame): tuple
+}
+
+class FootballPredictionModel {
+  +sequence_length: int
+  +match_features: int
+  +player_features: int
+  +match_model: None
+  +player_model: None
+  +joint_model: None
+  +__init__(sequence_length=5, match_features=6, player_features=12)
+  +calculate_team_form(match_df, window=5)
+  +calculate_player_form(player_df, window=5)
+  +get_numerical_match_inputs(match_df)
+  +get_numerical_player_inputs(player_df)
+  +clr_schedule(epoch, lr)
+  +build_joint_model()
+  +train_joint_model(joint_df)
+}
+
+@enduml
