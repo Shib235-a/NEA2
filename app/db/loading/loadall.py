@@ -6,13 +6,13 @@ from app.db.loading.playerscraper import PlayerScraper
 if __name__ == "__main__":
     teams_url = 'https://fbref.com/en/country/clubs/'
     team_scraper = TeamScraper(teams_url,'teams')
-    team_scraper.load_teams()
+    team_scraper.load()
     
     matches_url = 'https://fbref.com/en/comps/9/schedule/Premier-League-Scores-and-Fixtures'
     match_scraper = MatchScraper(matches_url,'matches')
-    match_scraper.load_matches()
+    match_scraper.load()
     
     players_url = 'https://fbref.com/en/comps/9/Premier-League-Stats'
     player_scraper = PlayerScraper(players_url,'players')
-    player_scraper.load_players()
+    player_scraper.load()
     

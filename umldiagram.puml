@@ -92,7 +92,7 @@ class FootballPredictionModel {
   +match_model: None
   +player_model: None
   +joint_model: None
-  +__init__(sequence_length=5, match_features=6, player_features=12)
+
   +calculate_team_form(match_df, window=5)
   +calculate_player_form(player_df, window=5)
   +get_numerical_match_inputs(match_df)

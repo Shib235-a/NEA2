@@ -38,3 +38,5 @@ class WebScraper:
     def to_csv(self,table_name):
         self.__df.to_csv(f"{table_name}.csv",index=False)
     
+    def load(self):
+        pass

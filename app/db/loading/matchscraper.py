@@ -35,7 +35,7 @@ class MatchScraper(WebScraper):
             'Wolves':19
         }
     
-    def load_matches(self):
+    def load(self):
         individual_rows = []
         id = 0
 

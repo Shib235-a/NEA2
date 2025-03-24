@@ -22,7 +22,7 @@ class TeamScraper(WebScraper):
             'POR/Portugal-Football-Clubs' : 'Primeira Liga'
         }
     
-    def load_teams(self):
+    def load(self):
         id = 0
         for j in range(6):
             headers = {'User-Agent': random.choice(self.__user_agents)}

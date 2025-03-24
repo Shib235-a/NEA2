@@ -44,7 +44,7 @@ class DataScraper(WebScraper):
             "Norwich City":25
         }
 
-    def load_data(self):
+    def load(self):
         page = self.get_page(self.__base_url)
         soup = self.get_soup(page)
         matches_table = soup.find('table')  # Table ID might change, inspect page source
@@ -128,5 +128,5 @@ urls = {
 if __name__ == '__main__':
     for url, suffix in urls.items():
         scraper = DataScraper(url, suffix)
-        scraper.load_data()
+        scraper.load()
         time.sleep(10)
