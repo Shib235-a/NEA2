@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded",  () => {
 
-    const pathParts = window.location.pathname.split("/"); // ["", "teammanagement", "1"]
-    const saveId = pathParts[2]; // Extracts "1"
+    const pathParts = window.location.pathname.split("/");
+    const saveId = pathParts[2]; 
 
     const returnbtn = document.getElementById("return-btn");
     if (returnbtn) {
@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded",  () => {
             location.reload();
         }
     }
-
 
     window.makeTransfer = makeTransfer;
 });
