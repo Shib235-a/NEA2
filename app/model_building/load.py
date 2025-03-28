@@ -20,6 +20,7 @@ class Loader:
         if not hasattr(self, 'match_df'):  # Avoid re-initializing
             self.match_df = None
             self.player_df = None
+            self.processor = PreProcessor()
 
 
 
@@ -41,11 +42,11 @@ class Loader:
         match_2022_df = pd.read_csv("app/model_building/csv_files/matches_22.csv")
         player_2022_performances = pd.read_csv("app/model_building/csv_files/players_22.csv")
 
-        DataProcessor = PreProcessor()
 
-        player_2024_df,match_2024_df = DataProcessor.process(match_2024_df,player_2024_performances,player_stats_df,team_df)
-        player_2023_df,match_2023_df = DataProcessor.process(match_2023_df,player_2023_performances,player_stats_df,team_df)
-        player_2022_df,match_2022_df = DataProcessor.process(match_2022_df,player_2022_performances,player_stats_df,team_df)
+
+        player_2024_df,match_2024_df = self.processor.process(match_2024_df,player_2024_performances,player_stats_df,team_df)
+        player_2023_df,match_2023_df = self.processor.process(match_2023_df,player_2023_performances,player_stats_df,team_df)
+        player_2022_df,match_2022_df = self.processor.process(match_2022_df,player_2022_performances,player_stats_df,team_df)
 
 
         match_df = pd.concat([match_2022_df,match_2023_df,match_2024_df],ignore_index=True)
