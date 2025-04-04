@@ -1,105 +1,101 @@
-@startuml "UML Diagram"
-
+@startuml "DIagram"
 class WebScraper {
-    - __user_agents: String[]
-    - __base_url: String
-    - __table_name: String
-    - __df: Object
+    - __user_agents : list
+    - __base_url : str
+    - __table_name : str
+    - __df : DataFrame
 
-    + WebScraper(base_url: String, table_name: String)
-    + get_page(url: String): Object
-    + get_soup(page: Object): Object
-    + to_sql(table_name: String): void
-    + to_csv(table_name: String): void
+    + get_page(url: str) : Response
+    + get_soup(page: Response) : BeautifulSoup
+    + to_sql(table_name: str)
+    + to_csv(table_name: str)
+    + load()
 }
 
 class MatchScraper {
-    - __titles: String[]
-    - __match_rows: Object[]
-    - __teamidmaps: Object
-    - __df: DataFrame
-    - __base_url: str
-    - __table_name: str
+    - __titles : list
+    - __match_rows : list
+    - __table_name : str
+    - __teamidmaps : dict
 
-
-    + load_matches(): void
+    + load()
 }
 
-WebScraper <|-- MatchScraper
-
-
-class TeamScraper {
-    -__titles: list
-    -__rows: list
-    -__urls: dict
-    - __df: DataFrame
-    - __base_url: str
-    - __table_name: str
-
-    +load_teams(): None
-    }
-
-WebScraper <|-- TeamScraper
+MatchScraper --|> WebScraper
 
 class PlayerScraper {
-    - __table_titles: List[str]
-    - __stats_rows: List[List[Any]]
-    - __teamidmap: Dict[str, int]
-    - __df: DataFrame
-    - __base_url: str
-    - __table_name: str
+    - __table_titles : list
+    - __stats_rows : list
+    - __teamidmap : dict
 
-    + fix_player_name(name: str): str
-    + load_players(): None
+    + fix_player_name(name: str) : str
+    + load()
 }
 
 PlayerScraper --|> WebScraper
 
-class DataScraper {
-    - __match_titles: List[str]
-    - __player_titles: List[str]
-    - __matches_list: List[Tuple]
-    - __players_list: List[Tuple]
-    - __teamidmaps: Dict[str, int]
+class TeamScraper {
+    - __titles : list
+    - __rows : list
+    - __urls : dict
 
-    + __init__(base_url: str, table_name: str)
-    + load_data(): None
+    + load()
+}
+
+TeamScraper --|> WebScraper
+
+class DataScraper {
+    - __match_titles : list
+    - __player_titles : list
+    - __matches_list : list
+    - __players_list : list
+    - __teamidmaps : dict
+
+    + load()
 }
 
 DataScraper --|> WebScraper
 
-class Loader {
-    - _instance: Loader
-    - _data_loaded: bool
-    - match_df: DataFrame
-    - player_df: DataFrame
+@enduml
 
-    + __new__(cls, *args, **kwargs): Loader
-    + __init__(): void
-    + load(): Tuple[DataFrame, DataFrame]
-}
+
+@startuml "Diagram2"
 
 class PreProcessor {
-  +teamidmaps: dict
-  +get_team_stat_average(team_id: int, player_stats_df: DataFrame): dict
-  +process(match_2024_df: DataFrame,player_performances: DataFrame,player_stats_df: DataFrame,team_df: DataFrame): tuple
+    - teamidmaps : dict
+    + get_team_stat_average(team_id: int, player_stats_df: pd.DataFrame) : dict
+    + process(match_2024_df: pd.DataFrame, player_performances: pd.DataFrame, player_stats_df: pd.DataFrame, team_df: pd.DataFrame) : tuple
 }
+
+class Loader {
+    - _instance : Loader
+    - _data_loaded : bool
+    - match_df : pd.DataFrame
+    - player_df : pd.DataFrame
+    - processor : PreProcessor
+    + __new__(cls, *args, **kwargs) : Loader
+    + __init__() : void
+    + load() : tuple
+}
+
+Loader --> PreProcessor
 
 class FootballPredictionModel {
-  +sequence_length: int
-  +match_features: int
-  +player_features: int
-  +match_model: None
-  +player_model: None
-  +joint_model: None
+  - sequence_length: int
+  - match_features: int
+  - player_features: int
+  - match_model: Model
+  - player_model: Model
+  - joint_model: Model
 
-  +calculate_team_form(match_df, window=5)
-  +calculate_player_form(player_df, window=5)
-  +get_numerical_match_inputs(match_df)
-  +get_numerical_player_inputs(player_df)
-  +clr_schedule(epoch, lr)
-  +build_joint_model()
-  +train_joint_model(joint_df)
+  + calculate_team_form(match_df, window=5)
+  + calculate_player_form(player_df, window=5)
+  + get_numerical_match_inputs(match_df)
+  + get_numerical_player_inputs(player_df)
+  + clr_schedule(epoch, lr)
+  + build_joint_model()
+  + train_joint_model(joint_df)
 }
+
 
 @enduml
