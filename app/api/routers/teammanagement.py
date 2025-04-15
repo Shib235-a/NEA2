@@ -43,6 +43,8 @@ formation = {"GK":1,"DEF":4,"MID":3,"ATT":3}
 @router.get("/teammanagement/{save_id}")
 async def manage_team_page(save_id: int, request: Request,db: db_dependency):
     save = db.query(Saves).filter(Saves.id == save_id).first()
+    if not save:
+        return JSONResponse(content={"error": "Save not found"}, status_code=404)
     team = db.query(Teams).filter(Teams.id == save.Team).first()
     transfers = db.query(Transfers).filter(Transfers.Save == save_id).all()
     players = db.query(Players).filter(Players.team == team.id).all()
@@ -55,6 +57,8 @@ async def manage_team_page(save_id: int, request: Request,db: db_dependency):
 @router.post("/teammanagement/addtostartingxi/{player_id}")
 async def add_to_startingxi(player_id:int, request:Request,db:db_dependency):
     player = db.query(Players).filter(Players.id == player_id).first()
+    if not player:
+        return {"error":"Player not found"}
     if len(starting_XI[get_position_group(player.position)]) >= formation[get_position_group(player.position)]:
         return {"error":"Too many players in this position"}
     else:
@@ -64,6 +68,8 @@ async def add_to_startingxi(player_id:int, request:Request,db:db_dependency):
 @router.post("/teammanagement/removefromstartingxi/{player_id}")
 async def remove_from_startingxi(player_id:int, request:Request, db:db_dependency):
     player = db.query(Players).filter(Players.id == player_id).first()
+    if not player:
+        return {"error":"Player not found"}
     if player_id in starting_XI[get_position_group(player.position)]:
         starting_XI[get_position_group(player.position)].remove(player_id)
         return {"success":"Player removed from starting XI"}

@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', function () {
         let response1 = await fetch("/teammanagement/startingxi/getstartingxi")
         let body = await response1.json();
         let startingxi = body["starting_XI"];
-        if (startingxi.GK.length < 1) {
+        let teamlength = startingxi.GK.length + startingxi.DEF.length + startingxi.MID.length + startingxi.ATT.length;
+        if (teamlength < 11) {
             alert("You need to set your starting XI before simulating a match.");
             return;
         }

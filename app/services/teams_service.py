@@ -17,6 +17,9 @@ def get_team(db: Session, team_id:int):
 
 def delete_teams(db: Session, team_id:int):
     try:
+        team   = db.query(Teams).filter(Teams.id == team_id).first()
+        if not team:
+            return "Team not found"
         db.query(Teams).filter(Teams.id == team_id).delete()
         db.commit()
     except Exception as e:

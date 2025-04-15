@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request, Depends
 from fastapi.templating import Jinja2Templates
-from app.models import LeagueTable,MatchEvents
+from app.models import LeagueTable,MatchEvents,Saves
 from app.db.database import engine, SessionLocal
 from sqlalchemy.orm import Session
 from typing import Annotated
@@ -28,6 +28,9 @@ async def get_page(save_id: int,db:db_dependency, request: Request):
 
 @router.get("/getplayerstats/{save_id}")
 async def get_table(save_id: int,db:db_dependency,request:Request):
+    save = db.query(Saves).filter(Saves.id == save_id).first()
+    if not save:
+        return {"error": "Save not found"}
     matchevents = db.query(MatchEvents).filter(MatchEvents.Save == save_id).all()
     player_goals_dict = {}
     player_assists_dict = {}

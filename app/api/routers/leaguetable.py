@@ -41,8 +41,4 @@ def delete_league_table_route(league_table_id: int, db: db_dependency):
     return delete_leaguetable(db, league_table_id)
 
 
-@router.put("updaterow/{save_id}/{team_id}", status_code=status.HTTP_200_OK)
-async def update_league_table(save_id: int,team_id: int,db: db_dependency,request:Request):
-    stats = request.json()
-    return update_league_table(db, save_id,team_id)
 

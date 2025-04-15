@@ -10,7 +10,7 @@ def create_matchevent(db: Session, matchevent: MatchEventsBase):
     return db_matchevent
 
 def get_matchevents(db: Session, matchevent_id:int):
-    return db.query(MatchEvents).filter(MatchEvents.matchevent_id == matchevent_id).first()
+    return db.query(MatchEvents).filter(MatchEvents.id == matchevent_id).first()
 
 def delete_matchevents(db: Session, matchevent_id:int):
     try:

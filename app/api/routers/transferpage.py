@@ -21,8 +21,11 @@ templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/transferpage/{save_id}")
 async def get_page(save_id: int,db:db_dependency, request: Request,name: str = Query(None),team: str = Query(None),nationality: str = Query(None),position:str = Query(None)):
-    user_team_id = db.query(Saves).filter(Saves.id == save_id).first().Team
-    transfers_made = db.query(Transfers).filter(Transfers.To == user_team_id).all()
+    save = db.query(Saves).filter(Saves.id == save_id).first()
+    if not save:
+        return {"error": "Save not found"}
+    user_team_id = save.Team
+    transfers_made = db.query(Transfers).filter((Transfers.To == user_team_id)&(Transfers.Save == save_id)).all()
     available_players_query = db.query(Players).filter(Players.team != user_team_id)
     
     
@@ -57,7 +60,10 @@ async def get_page(save_id: int,db:db_dependency, request: Request,name: str = Q
 
 @router.post("/transferpage/maketransfer/{save_id}/{player_id}")
 async def make_transfer(save_id: int,player_id: int,db:db_dependency):
-    user_team_id = db.query(Saves).filter(Saves.id == save_id).first().Team
+    save = db.query(Saves).filter(Saves.id == save_id).first()
+    if not save:
+        return {"error": "Save not found"}
+    user_team_id = save.Team
     player = db.query(Players).filter(Players.id == player_id).first()
     from_team_id = player.team
     transfer = Transfers(Player=player_id,From=from_team_id,To=user_team_id,Save=save_id)
